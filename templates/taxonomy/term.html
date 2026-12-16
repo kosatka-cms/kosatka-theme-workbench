@@ -1,0 +1,38 @@
+{{/* A term's page (a section, a wood): the engine's (web/templates/
+     taxonomy/term.html) with its content as cards in rows, as a list's
+     (views/cards.html); its description and fields above them. */}}
+{{template "layout.html" .}}
+
+{{define "title"}}<h1 class="article-title">{{.title}}</h1>{{end}}
+
+{{define "breadcrumb"}}{{template "breadcrumbs_nav" .}}{{end}}
+
+{{define "content"}}
+<div class="page-content w-term">
+    {{/* The modules' actions on the term (following it): their
+         "term_actions_<module>". */}}
+    {{moduleHook "term_actions" .}}
+    {{if or .term.Desc .termFields}}
+    <div class="w-term-about">
+        {{with .termFields}}
+        <div class="term-fields">
+            {{template "node_sections" (dict "Ctx" .Ctx "Sections" .Sections "Component" true)}}
+        </div>
+        {{end}}
+        {{if .term.Desc}}
+        <div class="term-description w-text">
+            {{.term.Desc | rawHTML}}
+        </div>
+        {{end}}
+    </div>
+    {{end}}
+    {{if .items}}
+    <div class="w-cards">
+        {{range .items}}{{renderTeaser .}}{{end}}
+    </div>
+    {{template "pagination.html" .}}
+    {{else}}
+    <p class="no-content">{{t "No content with this tag yet."}}</p>
+    {{end}}
+</div>
+{{end}}

@@ -1,0 +1,961 @@
+# The workbench theme's demo site (app install -demo-set workbench): a
+# furniture workshop's catalogue - tables, chairs, storage, beds and a
+# children's room of solid wood, made to order or in stock, ordered with
+# a form. The front page: the pieces at true scale beside a person, the
+# sections, the new pieces, how the workshop works, the woods and the
+# order band. The catalogue - the filters beside the cards with their
+# counts and the woods' swatches; a piece's page - its gallery, price,
+# the sizes of its series, its finishes, drawings with the dimensions,
+# figures, the order box, more of the series and what goes with it.
+# Everything here is ordinary content, lists (Views) and blocks, edited
+# in the admin. The workshop and its pieces are made up; the pictures
+# are the theme's own (demo/images), copied into the site's files on
+# install.
+site:
+  slogan: "Tables, chairs and wardrobes of solid wood. Made to your size"
+  front_page_view: new
+  main_menu: main
+  footer_menu: footer
+
+users:
+  - customer_ada
+  - customer_ben
+
+image_styles:
+  - {name: workbench_card, label: "Piece in a list", width: 640, height: 480, mode: fill, anchor: focal, hidpi: false}
+  - {name: workbench_photo, label: "Piece's photo", width: 1200, height: 900, mode: fill, anchor: focal, hidpi: false}
+  # The drawings keep their shape and their transparent ground.
+  - {name: workbench_drawing, label: "Drawing", width: 1000, height: 1000, mode: fit, hidpi: false}
+  - {name: workbench_swatch, label: "Finish", width: 120, height: 120, mode: fill, hidpi: false}
+
+vocabularies:
+  - name: sections
+    label: "Sections"
+    path: sections
+    fields:
+      - {storage: field_picture, label: "Picture", show_on_detail: true}
+    terms:
+      - name: "Tables"
+        fields: {field_picture: {file: images/photos/ladoga180.webp, alt: "Tables"}}
+      - name: "Chairs and stools"
+        fields: {field_picture: {file: images/photos/spindle.webp, alt: "Chairs and stools"}}
+      - name: "Storage"
+        fields: {field_picture: {file: images/photos/chest3.webp, alt: "Storage"}}
+      - name: "Beds"
+        fields: {field_picture: {file: images/photos/bed160.webp, alt: "Beds"}}
+      - name: "Children's room"
+        fields: {field_picture: {file: images/photos/kidsset.webp, alt: "Children's room"}}
+  - name: woods
+    label: "Woods"
+    path: woods
+    fields:
+      - {storage: field_picture, label: "Picture", show_on_detail: true}
+    terms:
+      - name: "Oak"
+        description: "<p>Hard, with a strong figure; darkens with time</p>"
+        fields: {field_picture: {file: images/woods/oak.webp, alt: "Oak"}}
+      - name: "Ash"
+        description: "<p>Light and springy, its figure larger than oak</p>"
+        fields: {field_picture: {file: images/woods/ash.webp, alt: "Ash"}}
+      - name: "Walnut"
+        description: "<p>Dark and warm, small marks do not show on it</p>"
+        fields: {field_picture: {file: images/woods/walnut.webp, alt: "Walnut"}}
+      - name: "Pine"
+        description: "<p>Soft and light, the most affordable</p>"
+        fields: {field_picture: {file: images/woods/pine.webp, alt: "Pine"}}
+      - name: "Birch"
+        description: "<p>Light, with an even figure, good for a child</p>"
+        fields: {field_picture: {file: images/woods/birch.webp, alt: "Birch"}}
+  - name: series
+    label: "Series"
+    path: series
+    terms: ["Lakeside", "Spindle", "Post"]
+
+field_storages:
+  - {name: field_photos, type: image, multiple: true}
+  - {name: field_price, type: number, config: {number_kind: integer, prefix: "$"}}
+  - {name: field_price_from, type: bool}
+  - {name: field_width, type: number, config: {number_kind: integer, ungrouped: true}}
+  - {name: field_depth, type: number, config: {number_kind: integer, ungrouped: true}}
+  - {name: field_height, type: number, config: {number_kind: integer, ungrouped: true}}
+  - {name: field_section, type: taxonomy, vocabulary: sections}
+  - {name: field_wood, type: taxonomy, vocabulary: woods}
+  - {name: field_series, type: taxonomy, vocabulary: series}
+  # In stock or made to order: the theme shows the first as a dark badge,
+  # the other as how long it takes (field_lead).
+  - name: field_stock
+    type: list
+    options:
+      - {value: in_stock, label: "In stock"}
+      - {value: to_order, label: "Made to order"}
+  - {name: field_lead, type: text}
+  - {name: field_code, type: text}
+  # The drawings, the front first: pictures cut to the outline, drawn
+  # at the piece's height beside a person (the line-up, the piece's page).
+  - {name: field_drawing, type: image, multiple: true}
+  # The finishes: each picture named by its description.
+  - {name: field_finishes, type: image, multiple: true}
+  - {name: field_note, type: text}
+  - {name: field_coating, type: text}
+  - {name: field_weight, type: number, config: {number_kind: integer, suffix: " kg"}}
+  - {name: field_warranty, type: text}
+  - name: field_goes_with
+    type: reference
+    target: [item]
+    multiple: true
+  - {name: field_picture, type: image}
+
+content_types:
+  - name: item
+    label: "Piece"
+    description: "A piece of furniture: its photos, sizes, wood, price, drawings and finishes."
+    path: catalogue
+    comments: hidden
+    fields:
+      - {storage: field_photos, label: "Photos", show_on_detail: true, detail_image_style: workbench_photo, list_image_style: workbench_card, sort_order: 0, display_order: 0}
+      - {storage: field_price, label: "Price", required: true, sort_order: 10, display_order: 1}
+      - {storage: field_price_from, label: "The lowest price (depends on the size and finish)", sort_order: 20, display_order: 2}
+      - {storage: field_width, label: "Width, cm", required: true, sort_order: 30, display_order: 3}
+      - {storage: field_depth, label: "Depth, cm", sort_order: 40, display_order: 4}
+      - {storage: field_height, label: "Height, cm", required: true, sort_order: 50, display_order: 5}
+      - {storage: field_stock, label: "Availability", required: true, sort_order: 60, display_order: 6}
+      - {storage: field_lead, label: "How long it takes", sort_order: 70, display_order: 7}
+      - {storage: field_note, label: "A line under the buttons", sort_order: 80, display_order: 8}
+      - {storage: field_body, label: "About the piece", widget: textarea, text_formats: [basic_html, plain_text], show_on_detail: true, show_label: true, renders_in_body: true, sort_order: 90, display_order: 9}
+      - {storage: field_code, label: "Article", show_on_detail: true, show_label: true, sort_order: 100, display_order: 10}
+      - {storage: field_section, label: "Section", show_on_detail: true, show_label: true, sort_order: 110, display_order: 11}
+      - {storage: field_wood, label: "Wood", show_on_detail: true, show_label: true, sort_order: 120, display_order: 12}
+      - {storage: field_coating, label: "Coating", show_on_detail: true, show_label: true, sort_order: 130, display_order: 13}
+      - {storage: field_weight, label: "Weight", show_on_detail: true, show_label: true, sort_order: 140, display_order: 14}
+      - {storage: field_series, label: "Series", show_on_detail: true, show_label: true, sort_order: 150, display_order: 15}
+      - {storage: field_warranty, label: "Warranty", show_on_detail: true, show_label: true, sort_order: 160, display_order: 16}
+      - {storage: field_drawing, label: "Drawings", show_on_detail: true, detail_image_style: workbench_drawing, list_image_style: workbench_drawing, sort_order: 170, display_order: 17}
+      - {storage: field_finishes, label: "Finish", show_on_detail: true, detail_image_style: workbench_swatch, sort_order: 180, display_order: 18}
+      - {storage: field_goes_with, label: "Goes with it", sort_order: 190, display_order: 19}
+
+nodes:
+  - key: ladoga180
+    type: item
+    title: "Lakeside table 180"
+    ago: 3d
+    promote: true
+    views: 412
+    fields:
+      field_photos:
+        - {file: images/photos/ladoga180.webp, alt: "Lakeside table 180"}
+        - {file: images/photos/ladoga180-front.webp, alt: "Lakeside table 180"}
+        - {file: images/photos/ladoga180-corner.webp, alt: "Lakeside table 180"}
+        - {file: images/photos/ladoga180-back.webp, alt: "Lakeside table 180"}
+      field_price: 1450
+      field_price_from: true
+      field_width: 180
+      field_depth: 90
+      field_height: 75
+      field_stock: to_order
+      field_lead: "4-6 weeks"
+      field_note: "We make it in other sizes and of another wood. Delivery and assembly in town - $70."
+      field_code: "LS-180"
+      field_section: "Tables"
+      field_wood: "Oak"
+      field_series: "Lakeside"
+      field_coating: "Oil and wax"
+      field_weight: 48
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/ladoga180-front.webp, alt: ""}
+        - {file: images/drawings/ladoga180-side.webp, alt: ""}
+      field_finishes:
+        - {file: images/woods/oak.webp, alt: "Oak, oil and wax"}
+        - {file: images/woods/ash.webp, alt: "Ash, oil"}
+        - {file: images/woods/walnut.webp, alt: "Walnut, oil"}
+        - {file: images/woods/white.webp, alt: "White enamel"}
+      field_goes_with: [spindle, spindleW, hallbench, stool]
+      field_body: |
+        <p>A dining table for a big family: eight sit at it freely. The top is of whole oak lamellas 40 mm thick, the legs are on tenons, with no metal ties.</p>
+        <p>We finish it with oil and wax: a hot mug does not mark it, and a scratch can be sanded and oiled again.</p>
+  - key: ladoga140
+    type: item
+    title: "Lakeside table 140"
+    ago: 9d
+    views: 288
+    fields:
+      field_photos: {file: images/photos/ladoga140.webp, alt: "Lakeside table 140"}
+      field_price: 1180
+      field_width: 140
+      field_depth: 80
+      field_height: 75
+      field_stock: in_stock
+      field_code: "LS-140"
+      field_section: "Tables"
+      field_wood: "Ash"
+      field_series: "Lakeside"
+      field_coating: "Oil"
+      field_weight: 38
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/ladoga140-front.webp, alt: ""}
+        - {file: images/drawings/ladoga140-side.webp, alt: ""}
+      field_goes_with: [spindle, stool, hallbench]
+      field_body: |
+        <p>The same table for six, in ash. Light and springy, it suits a kitchen as well as a dining room.</p>
+  - key: moon
+    type: item
+    title: "Moon coffee table"
+    ago: 5d
+    promote: true
+    views: 190
+    fields:
+      field_photos: {file: images/photos/moon.webp, alt: "Moon coffee table"}
+      field_price: 640
+      field_width: 70
+      field_depth: 70
+      field_height: 45
+      field_stock: in_stock
+      field_code: "MN-70"
+      field_section: "Tables"
+      field_wood: "Walnut"
+      field_coating: "Oil"
+      field_weight: 14
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/moon-front.webp, alt: ""}
+        - {file: images/drawings/moon-side.webp, alt: ""}
+      field_goes_with: [tv, library]
+      field_body: |
+        <p>A round coffee table with a shelf underneath for magazines and a board game. Walnut hides small marks well.</p>
+  - key: notebook
+    type: item
+    title: "Notebook desk"
+    ago: 1d
+    views: 205
+    fields:
+      field_photos: {file: images/photos/notebook.webp, alt: "Notebook desk"}
+      field_price: 890
+      field_price_from: true
+      field_width: 120
+      field_depth: 60
+      field_height: 75
+      field_stock: to_order
+      field_lead: "3-4 weeks"
+      field_note: "We make it in other sizes and of another wood. Delivery and assembly in town - $70."
+      field_code: "NB-120"
+      field_section: "Tables"
+      field_wood: "Birch"
+      field_coating: "Water-based lacquer"
+      field_weight: 26
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/notebook-front.webp, alt: ""}
+        - {file: images/drawings/notebook-side.webp, alt: ""}
+      field_finishes:
+        - {file: images/woods/birch.webp, alt: "Birch, lacquer"}
+        - {file: images/woods/pine.webp, alt: "Pine, oil and wax"}
+        - {file: images/woods/white.webp, alt: "White enamel"}
+      field_goes_with: [spindle, cubes, library]
+      field_body: |
+        <p>A desk with a drawer whose front is of the same wood. Its legs stand back from the edge: the knees do not hit them.</p>
+  - key: spindle
+    type: item
+    title: "Spindle chair"
+    ago: 7d
+    promote: true
+    views: 530
+    fields:
+      field_photos: {file: images/photos/spindle.webp, alt: "Spindle chair"}
+      field_price: 330
+      field_width: 44
+      field_depth: 42
+      field_height: 88
+      field_stock: in_stock
+      field_code: "SP-44O"
+      field_section: "Chairs and stools"
+      field_wood: "Oak"
+      field_series: "Spindle"
+      field_coating: "Oil and wax"
+      field_weight: 6
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/spindle-front.webp, alt: ""}
+        - {file: images/drawings/spindle-side.webp, alt: ""}
+      field_body: |
+        <p>A chair with a back of five turned spindles. It is light, steady and comfortable for a long dinner.</p>
+  - key: spindleW
+    type: item
+    title: "Spindle chair, walnut"
+    ago: 2d
+    views: 240
+    fields:
+      field_photos: {file: images/photos/spindleW.webp, alt: "Spindle chair, walnut"}
+      field_price: 410
+      field_price_from: true
+      field_width: 44
+      field_depth: 42
+      field_height: 88
+      field_stock: to_order
+      field_lead: "3-4 weeks"
+      field_note: "We make it in other sizes and of another wood. Delivery and assembly in town - $70."
+      field_code: "SP-44W"
+      field_section: "Chairs and stools"
+      field_wood: "Walnut"
+      field_series: "Spindle"
+      field_coating: "Oil"
+      field_weight: 6
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/spindleW-front.webp, alt: ""}
+        - {file: images/drawings/spindleW-side.webp, alt: ""}
+      field_finishes:
+        - {file: images/woods/walnut.webp, alt: "Walnut, oil"}
+        - {file: images/woods/oak.webp, alt: "Oak, oil and wax"}
+      field_body: |
+        <p>The same Spindle chair in dark walnut: for a Lakeside table in walnut or a darker room.</p>
+  - key: stool
+    type: item
+    title: "Post stool"
+    ago: 12d
+    views: 310
+    fields:
+      field_photos: {file: images/photos/stool.webp, alt: "Post stool"}
+      field_price: 140
+      field_width: 34
+      field_depth: 34
+      field_height: 46
+      field_stock: in_stock
+      field_code: "PO-46"
+      field_section: "Chairs and stools"
+      field_wood: "Pine"
+      field_series: "Post"
+      field_coating: "Oil and wax"
+      field_weight: 3
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/stool-front.webp, alt: ""}
+        - {file: images/drawings/stool-side.webp, alt: ""}
+      field_body: |
+        <p>A small stool with a round seat and a ring of rails. It goes under a table and into a hallway.</p>
+  - key: barstool
+    type: item
+    title: "Post bar stool"
+    ago: 10d
+    promote: true
+    views: 175
+    fields:
+      field_photos: {file: images/photos/barstool.webp, alt: "Post bar stool"}
+      field_price: 190
+      field_width: 34
+      field_depth: 34
+      field_height: 75
+      field_stock: in_stock
+      field_code: "PO-75"
+      field_section: "Chairs and stools"
+      field_wood: "Ash"
+      field_series: "Post"
+      field_coating: "Oil"
+      field_weight: 4
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/barstool-front.webp, alt: ""}
+        - {file: images/drawings/barstool-side.webp, alt: ""}
+      field_body: |
+        <p>A taller Post stool for a counter 105 cm high, with a footrest ring.</p>
+  - key: hallbench
+    type: item
+    title: "Threshold bench"
+    ago: 14d
+    views: 140
+    fields:
+      field_photos: {file: images/photos/hallbench.webp, alt: "Threshold bench"}
+      field_price: 410
+      field_width: 100
+      field_depth: 35
+      field_height: 45
+      field_stock: in_stock
+      field_code: "TH-100"
+      field_section: "Chairs and stools"
+      field_wood: "Oak"
+      field_coating: "Oil and wax"
+      field_weight: 15
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/hallbench-front.webp, alt: ""}
+        - {file: images/drawings/hallbench-side.webp, alt: ""}
+      field_body: |
+        <p>A bench for a hallway, for two people to put their shoes on. Shoes go under it.</p>
+  - key: library
+    type: item
+    title: "Library shelving"
+    ago: 8d
+    promote: true
+    views: 260
+    fields:
+      field_photos: {file: images/photos/library.webp, alt: "Library shelving"}
+      field_price: 780
+      field_price_from: true
+      field_width: 90
+      field_depth: 32
+      field_height: 200
+      field_stock: to_order
+      field_lead: "3-4 weeks"
+      field_note: "We make it in other sizes and of another wood. Delivery and assembly in town - $70."
+      field_code: "LB-90"
+      field_section: "Storage"
+      field_wood: "Pine"
+      field_coating: "Oil and wax"
+      field_weight: 42
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/library-front.webp, alt: ""}
+        - {file: images/drawings/library-side.webp, alt: ""}
+      field_finishes:
+        - {file: images/woods/pine.webp, alt: "Pine, oil and wax"}
+        - {file: images/woods/birch.webp, alt: "Birch, lacquer"}
+        - {file: images/woods/white.webp, alt: "White enamel"}
+      field_body: |
+        <p>Shelving of five shelves for about 250 books. It stands firm on its own and can be fixed to the wall.</p>
+  - key: cubes
+    type: item
+    title: "Honeycomb shelving"
+    ago: 15d
+    views: 198
+    fields:
+      field_photos: {file: images/photos/cubes.webp, alt: "Honeycomb shelving"}
+      field_price: 590
+      field_width: 120
+      field_depth: 35
+      field_height: 80
+      field_stock: in_stock
+      field_code: "HC-120"
+      field_section: "Storage"
+      field_wood: "Birch"
+      field_coating: "Water-based lacquer"
+      field_weight: 28
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/cubes-front.webp, alt: ""}
+        - {file: images/drawings/cubes-side.webp, alt: ""}
+      field_body: |
+        <p>Six cells of 40 by 40 cm: for books, boxes and baskets. It stands upright or on its side.</p>
+  - key: chest4
+    type: item
+    title: "Quartet chest of drawers"
+    ago: 6d
+    views: 320
+    fields:
+      field_photos: {file: images/photos/chest4.webp, alt: "Quartet chest of drawers"}
+      field_price: 1320
+      field_price_from: true
+      field_width: 90
+      field_depth: 45
+      field_height: 85
+      field_stock: to_order
+      field_lead: "5-6 weeks"
+      field_note: "We make it in other sizes and of another wood. Delivery and assembly in town - $70."
+      field_code: "QT-90"
+      field_section: "Storage"
+      field_wood: "Oak"
+      field_coating: "Oil and wax"
+      field_weight: 52
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/chest4-front.webp, alt: ""}
+        - {file: images/drawings/chest4-side.webp, alt: ""}
+      field_finishes:
+        - {file: images/woods/oak.webp, alt: "Oak, oil and wax"}
+        - {file: images/woods/ash.webp, alt: "Ash, oil"}
+        - {file: images/woods/walnut.webp, alt: "Walnut, oil"}
+        - {file: images/woods/white.webp, alt: "White enamel"}
+      field_goes_with: [night, wardrobe]
+      field_body: |
+        <p>Four deep drawers on wooden runners with brass handles. The top is solid oak 30 mm thick.</p>
+  - key: chest3
+    type: item
+    title: "Rowan chest of drawers"
+    ago: 60h
+    promote: true
+    views: 276
+    fields:
+      field_photos: {file: images/photos/chest3.webp, alt: "Rowan chest of drawers"}
+      field_price: 1050
+      field_width: 80
+      field_depth: 45
+      field_height: 75
+      field_stock: in_stock
+      field_code: "RW-80"
+      field_section: "Storage"
+      field_wood: "Ash"
+      field_coating: "Red enamel; oil inside"
+      field_weight: 40
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/chest3-front.webp, alt: ""}
+        - {file: images/drawings/chest3-side.webp, alt: ""}
+      field_body: |
+        <p>A chest of three drawers with fronts in red enamel and a natural ash frame.</p>
+  - key: night
+    type: item
+    title: "Dusk bedside table"
+    ago: 11d
+    promote: true
+    views: 150
+    fields:
+      field_photos: {file: images/photos/night.webp, alt: "Dusk bedside table"}
+      field_price: 440
+      field_width: 46
+      field_depth: 40
+      field_height: 56
+      field_stock: in_stock
+      field_code: "DK-46"
+      field_section: "Storage"
+      field_wood: "Walnut"
+      field_coating: "Oil"
+      field_weight: 12
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/night-front.webp, alt: ""}
+        - {file: images/drawings/night-side.webp, alt: ""}
+      field_body: |
+        <p>A bedside table with a drawer and a nook for the book you are reading.</p>
+  - key: wardrobe
+    type: item
+    title: "Sunroom wardrobe"
+    ago: 13d
+    promote: true
+    views: 230
+    fields:
+      field_photos: {file: images/photos/wardrobe.webp, alt: "Sunroom wardrobe"}
+      field_price: 2020
+      field_price_from: true
+      field_width: 100
+      field_depth: 58
+      field_height: 200
+      field_stock: to_order
+      field_lead: "8-10 weeks"
+      field_note: "We make it in other sizes and of another wood. Delivery and assembly in town - $70."
+      field_code: "SR-100"
+      field_section: "Storage"
+      field_wood: "Ash"
+      field_coating: "Oil"
+      field_weight: 95
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/wardrobe-front.webp, alt: ""}
+        - {file: images/drawings/wardrobe-side.webp, alt: ""}
+      field_finishes:
+        - {file: images/woods/ash.webp, alt: "Ash, oil"}
+        - {file: images/woods/oak.webp, alt: "Oak, oil and wax"}
+        - {file: images/woods/walnut.webp, alt: "Walnut, oil"}
+      field_body: |
+        <p>Two doors, a rail and shelves. It comes apart into parts that go through any door.</p>
+  - key: tv
+    type: item
+    title: "Lowland TV stand"
+    ago: 16d
+    views: 120
+    fields:
+      field_photos: {file: images/photos/tv.webp, alt: "Lowland TV stand"}
+      field_price: 960
+      field_price_from: true
+      field_width: 160
+      field_depth: 40
+      field_height: 50
+      field_stock: to_order
+      field_lead: "4-5 weeks"
+      field_note: "We make it in other sizes and of another wood. Delivery and assembly in town - $70."
+      field_code: "LL-160"
+      field_section: "Storage"
+      field_wood: "Walnut"
+      field_coating: "Oil"
+      field_weight: 34
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/tv-front.webp, alt: ""}
+        - {file: images/drawings/tv-side.webp, alt: ""}
+      field_finishes:
+        - {file: images/woods/walnut.webp, alt: "Walnut, oil"}
+        - {file: images/woods/oak.webp, alt: "Oak, oil and wax"}
+      field_body: |
+        <p>A low stand for a television with two doors and an opening for the wires at the back.</p>
+  - key: bed160
+    type: item
+    title: "Lakeside bed 160"
+    ago: 3h
+    views: 350
+    fields:
+      field_photos: {file: images/photos/bed160.webp, alt: "Lakeside bed 160"}
+      field_price: 1640
+      field_price_from: true
+      field_width: 166
+      field_depth: 206
+      field_height: 95
+      field_stock: to_order
+      field_lead: "5-6 weeks"
+      field_note: "We make it in other sizes and of another wood. Delivery and assembly in town - $70."
+      field_code: "LS-B160"
+      field_section: "Beds"
+      field_wood: "Oak"
+      field_series: "Lakeside"
+      field_coating: "Oil and wax"
+      field_weight: 70
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/bed160-front.webp, alt: ""}
+        - {file: images/drawings/bed160-side.webp, alt: ""}
+      field_finishes:
+        - {file: images/woods/oak.webp, alt: "Oak, oil and wax"}
+        - {file: images/woods/ash.webp, alt: "Ash, oil"}
+        - {file: images/woods/walnut.webp, alt: "Walnut, oil"}
+        - {file: images/woods/white.webp, alt: "White enamel"}
+      field_goes_with: [night, chest4, wardrobe]
+      field_body: |
+        <p>A bed for a mattress of 160 by 200 cm, of the Lakeside series: the same legs and edges as the table.</p>
+  - key: bed140
+    type: item
+    title: "Lakeside bed 140"
+    ago: 17d
+    views: 210
+    fields:
+      field_photos: {file: images/photos/bed140.webp, alt: "Lakeside bed 140"}
+      field_price: 1230
+      field_width: 146
+      field_depth: 206
+      field_height: 95
+      field_stock: in_stock
+      field_code: "LS-B140"
+      field_section: "Beds"
+      field_wood: "Pine"
+      field_series: "Lakeside"
+      field_coating: "Oil and wax"
+      field_weight: 58
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/bed140-front.webp, alt: ""}
+        - {file: images/drawings/bed140-side.webp, alt: ""}
+      field_goes_with: [night, chest3]
+      field_body: |
+        <p>The Lakeside bed for a mattress of 140 by 200 cm, in pine.</p>
+  - key: kidsbed
+    type: item
+    title: "Dreamer bed"
+    ago: 18d
+    views: 180
+    fields:
+      field_photos: {file: images/photos/kidsbed.webp, alt: "Dreamer bed"}
+      field_price: 750
+      field_width: 86
+      field_depth: 166
+      field_height: 95
+      field_stock: in_stock
+      field_code: "DR-80"
+      field_section: "Children's room"
+      field_wood: "Birch"
+      field_coating: "Water-based lacquer"
+      field_weight: 30
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/kidsbed-front.webp, alt: ""}
+        - {file: images/drawings/kidsbed-side.webp, alt: ""}
+      field_goes_with: [kidsset, cubes]
+      field_body: |
+        <p>A child's bed with a guard rail, for a mattress of 80 by 160 cm.</p>
+  - key: kidsset
+    type: item
+    title: "Lesson desk and chair"
+    ago: 19d
+    views: 160
+    fields:
+      field_photos: {file: images/photos/kidsset.webp, alt: "Lesson desk and chair"}
+      field_price: 480
+      field_width: 70
+      field_depth: 50
+      field_height: 52
+      field_stock: in_stock
+      field_code: "LE-70"
+      field_section: "Children's room"
+      field_wood: "Birch"
+      field_coating: "Water-based lacquer"
+      field_weight: 11
+      field_warranty: "5 years"
+      field_drawing:
+        - {file: images/drawings/kidsset-front.webp, alt: ""}
+        - {file: images/drawings/kidsset-side.webp, alt: ""}
+      field_goes_with: [kidsbed, cubes]
+      field_body: |
+        <p>A desk and a chair for a child from three to seven: for drawing, modelling and the first lessons.</p>
+  - key: workshop
+    type: page
+    title: "The workshop"
+    ago: 30d
+    path: the-workshop
+    fields:
+      field_body: |
+        <p>We are a workshop of five joiners. We make furniture of solid oak, ash, walnut, pine and birch: no chipboard, no veneer, the joints on tenons and dowels.</p>
+        <h2>How to find us</h2>
+        <p>7 Joiners Lane, the gate with the sign, the second building in the yard. Come on weekdays from 9:00 to 19:00 or on Saturday from 10:00 to 16:00: see the woods and the finishes and sit at the tables.</p>
+  - key: delivery
+    type: page
+    title: "Delivery and payment"
+    ago: 30d
+    path: delivery
+    fields:
+      field_body: |
+        <p>We start work after a 30% advance and take the rest when the piece is delivered and assembled.</p>
+        <h2>Delivery</h2>
+        <p>In town we bring it and put it together ourselves for $70. To other towns - by a carrier, packed in wood.</p>
+        <h2>Warranty</h2>
+        <p>Everything we make has a five-year warranty. A scratch on an oiled surface we sand and oil again for free in the first year.</p>
+
+views:
+  # ---- The front page ----
+  # The line-up: the promoted pieces at true scale (views/lineup.html).
+  - name: lineup
+    label: "The line-up (front page)"
+    display_type: block
+    theme_template: lineup
+    page_size: 8
+    fields: &item_fields
+      - {builtin: title, link_to: content}
+      - {storage: field_photos, label: "Photos", image_style: workbench_card}
+      - {storage: field_price, label: "Price"}
+      - {storage: field_width, label: "Width, cm"}
+      - {storage: field_depth, label: "Depth, cm"}
+      - {storage: field_height, label: "Height, cm"}
+      - {storage: field_wood, label: "Wood"}
+      - {storage: field_stock, label: "Availability"}
+      - {storage: field_lead, label: "How long it takes"}
+      - {storage: field_drawing, label: "Drawings"}
+    filters:
+      - {builtin: content_type, operator: eq, value: item}
+      - {builtin: status, operator: eq, value: "1"}
+      - {builtin: promote, operator: eq, value: "1"}
+      - {storage: field_drawing, operator: not_empty}
+    sorts:
+      - {storage: field_height, direction: desc}
+  # The front page's list (and its RSS feed): the newest pieces.
+  - name: new
+    label: "New in the workshop"
+    display_type: block
+    theme_template: cards
+    header: |
+      <h2>New in the workshop</h2>
+      <p><a href="/catalogue">The whole catalogue</a></p>
+    page_size: 4
+    fields: *item_fields
+    filters:
+      - {builtin: content_type, operator: eq, value: item}
+      - {builtin: status, operator: eq, value: "1"}
+    sorts:
+      - {builtin: created_at, direction: desc}
+  # The sections as tiles (views/tiles.html), each leading to the
+  # catalogue filtered by it.
+  - name: sections
+    label: "Sections"
+    base: term
+    display_type: block
+    theme_template: tiles
+    page_size: 10
+    count_types: [item]
+    link_view: catalogue
+    fields:
+      - {builtin: term_name, link_to: content}
+      - {storage: field_picture, label: "Picture"}
+      - {builtin: term_count}
+    filters:
+      - {builtin: term_vocabulary, operator: in, value: sections}
+  # The woods as swatches with their descriptions (views/swatches.html).
+  - name: woods
+    label: "What we make it from"
+    base: term
+    display_type: block
+    theme_template: swatches
+    page_size: 10
+    count_types: [item]
+    link_view: catalogue
+    fields:
+      - {builtin: term_name, link_to: content}
+      - {storage: field_picture, label: "Picture"}
+      - {builtin: term_description}
+    filters:
+      - {builtin: term_vocabulary, operator: in, value: woods}
+
+  # ---- The catalogue: the filters beside the cards ----
+  - name: catalogue
+    label: "Catalogue"
+    display_type: page
+    path: catalogue
+    theme_template: cards
+    pager: true
+    page_size: 12
+    total: true
+    header: "<p>Furniture of solid wood from our workshop</p>"
+    fields: *item_fields
+    filters:
+      - {builtin: content_type, operator: eq, value: item}
+      - {builtin: status, operator: eq, value: "1"}
+      - {storage: field_section, operator: in, exposed: section, exposed_label: "Section", option_counts: true}
+      - {storage: field_wood, operator: in, exposed: wood, exposed_label: "Wood", option_counts: true, option_image: field_picture}
+      - {storage: field_width, operator: gte, exposed: wmin, exposed_label: "Width, cm: from", show_range: true}
+      - {storage: field_width, operator: lte, exposed: wmax, exposed_label: "Width, cm: to", show_range: true}
+      - {storage: field_height, operator: lte, exposed: hmax, exposed_label: "Height, cm: not above", show_range: true}
+      - {storage: field_price, operator: lte, exposed: pmax, exposed_label: "Price, $: up to", show_range: true}
+      - {storage: field_stock, operator: in, exposed: stock, exposed_label: "Availability", option_counts: true}
+    sorts:
+      - {builtin: created_at, direction: desc, exposed: new, exposed_label: "Newest first"}
+      - {storage: field_price, direction: asc, exposed: cheap, exposed_label: "Cheapest first"}
+      - {storage: field_price, direction: desc, exposed: dear, exposed_label: "Most expensive first"}
+      - {builtin: views, direction: desc, exposed: popular, exposed_label: "Most viewed first"}
+
+  # ---- A piece's page ----
+  # The other sizes of its series in its section: buttons beside its
+  # price (views/sizes.html; the theme's sizes_view setting).
+  - name: sizes
+    label: "Sizes of the series"
+    display_type: attachment
+    attach_types: [item]
+    attach_title: "Sizes of the series"
+    theme_template: sizes
+    page_size: 10
+    fields: *item_fields
+    filters:
+      - {builtin: content_type, operator: eq, value: item}
+      - {builtin: status, operator: eq, value: "1"}
+      - {storage: field_series, operator: same_as_current, contextual: true}
+      - {storage: field_section, operator: same_as_current, contextual: true}
+    sorts:
+      - {storage: field_width, direction: asc}
+  - name: series
+    label: "More from the series"
+    display_type: attachment
+    attach_types: [item]
+    attach_title: "More from the series"
+    theme_template: cards
+    page_size: 4
+    fields: *item_fields
+    filters:
+      - {builtin: content_type, operator: eq, value: item}
+      - {builtin: status, operator: eq, value: "1"}
+      - {storage: field_series, operator: same_as_current, contextual: true}
+    sorts:
+      - {storage: field_width, direction: asc}
+  - name: goes_with
+    label: "Goes with it"
+    display_type: attachment
+    attach_types: [item]
+    attach_title: "Goes with it"
+    theme_template: cards
+    page_size: 4
+    fields: *item_fields
+    filters:
+      - {builtin: content_type, operator: eq, value: item}
+      - {builtin: status, operator: eq, value: "1"}
+      - {storage: field_goes_with, operator: referenced_by_current, contextual: true}
+    sorts:
+      - {builtin: created_at, direction: desc}
+
+# A block's weight orders it in its region (0 - its place in this list,
+# times ten); visibility, pages - where it shows (none - everywhere).
+blocks:
+  - region: header_actions
+    weight: 10
+    title: "Phone"
+    body: "<p><a href=\"tel:+15550100190\">+1 555 010 0190</a></p>"
+  # The front page: beside its title, the line-up under it, the sections,
+  # how the workshop works, the woods.
+  - region: intro
+    visibility: homepage
+    title: "Made to your size"
+    body: |
+      <p>Twenty models in the catalogue: we make any of them wider, lower or of another wood. A craftsman calls you back, checks the size and finish and names the exact price.</p>
+      <p><a class="w-button" href="/catalogue">See the catalogue</a> <a class="w-button-line" href="/#w-cta">Order to your size</a></p>
+  - {region: hero, visibility: homepage, weight: 1, view: lineup, title: "The line-up"}
+  - {region: content_top, visibility: homepage, weight: 1, view: sections, title: "Sections", show_title: true}
+  - region: bands
+    visibility: homepage
+    weight: 1
+    title: "How we work"
+    show_title: true
+    body: |
+      <ol class="w-steps">
+      <li><h3>A request</h3><p>Pick a model in the catalogue or describe your own. We call back within a working day.</p></li>
+      <li><h3>Size and finish</h3><p>We agree on the sizes, the wood and the coating and send a drawing with the exact price.</p></li>
+      <li><h3>Making it</h3><p>Three to ten weeks. While we work, we send photos from the workshop.</p></li>
+      <li><h3>Delivery and assembly</h3><p>We bring it and put it together ourselves. Everything we make has a five-year warranty.</p></li>
+      </ol>
+  - {region: bands, visibility: homepage, weight: 10, view: woods, title: "What we make it from", show_title: true}
+  # The order: on the front page a text beside the form (modules.forms.block),
+  # on a piece's page the order box's text.
+  - region: cta
+    visibility: homepage
+    weight: 1
+    title: "No size that fits? We'll make it to yours"
+    show_title: true
+    body: "<p>Tell us what you need and leave your number. A craftsman calls back, asks a few questions and sends a drawing with the price. A sketch or a photo with the sizes can follow after the call.</p>"
+  - region: cta
+    types: [item]
+    weight: 1
+    title: "How the order goes"
+    body: |
+      <p>A craftsman calls back within a working day, checks the size and finish and names the exact price. The request reaches him with a link to this piece, and the finish you picked is already in the comment.</p>
+      <ol class="w-steps-small">
+      <li>A call and a drawing</li>
+      <li>A 30% advance</li>
+      <li>Making it, 3 to 10 weeks</li>
+      <li>Delivery, assembly and the rest of the payment</li>
+      </ol>
+  # The footer: a line under the logo, the columns.
+  - region: footer_about
+    title: "About the workshop"
+    body: "<p>A furniture workshop. We make it of solid oak, ash, walnut, pine and birch.</p>"
+  - region: footer
+    weight: 10
+    title: "The workshop"
+    show_title: true
+    body: |
+      <p>7 Joiners Lane<br>Mon-Fri 9:00 to 19:00, Sat 10:00 to 16:00</p>
+      <p><a href="/the-workshop">How to find us</a></p>
+  - region: footer
+    weight: 20
+    title: "Contact us"
+    show_title: true
+    body: |
+      <p><a href="tel:+15550100190">+1 555 010 0190</a><br><a href="mailto:orders@example.com">orders@example.com</a><br><a href="/#w-cta">Order to your size</a></p>
+  - region: footer_bottom
+    weight: 5
+    title: "The prices"
+    body: "<p>The prices on the site are not an offer: the craftsman names the exact price after the call.</p>"
+
+menus:
+  - name: main
+    links:
+      - {title: "Catalogue", view: "catalogue"}
+      - {title: "Made to order", url: "/#w-cta"}
+      - {title: "The workshop", node: "workshop"}
+      - {title: "Delivery and payment", node: "delivery"}
+  - name: footer
+    label: "Catalogue"
+    region: footer
+    show_title: true
+    links:
+      - {title: "Tables", term: "sections/Tables"}
+      - {title: "Chairs and stools", term: "sections/Chairs and stools"}
+      - {title: "Storage", term: "sections/Storage"}
+      - {title: "Beds", term: "sections/Beds"}
+      - {title: "Children's room", term: "sections/Children's room"}
+
+# A piece's page has the catalogue in its trail: Home > Catalogue > the
+# piece.
+breadcrumbs:
+  - {type: item, menu: main, link: "Catalogue"}
+
+modules:
+  forms:
+    title: "Order"
+    confirmation: "Thank you! A craftsman will call you back within a working day."
+    submit: "Send the request"
+    elements:
+      - {name: name, type: text, label: "Your name", required: true}
+      - {name: phone, type: tel, label: "Phone", required: true}
+      - {name: comment, type: textarea, label: "What to make"}
+    submissions:
+      - {author: customer_ada, values: {name: "Ada", phone: "+1 555 010 0191", comment: "Finish: Oak, oil and wax\nThe Lakeside table, but 200 cm long"}}
+      - {author: customer_ben, values: {name: "Ben", phone: "+1 555 010 0192", comment: "A bed for a mattress of 180 by 200, of oak"}}
+    block: {region: cta, weight: 10, pages: ["<front>", "/catalogue/*"]}

@@ -1,0 +1,197 @@
+# The workbench theme: a workshop's catalogue of goods without a cart -
+# furniture, made to order or in stock, ordered with a form or by phone.
+# Paper with a pencil grid, graphite ink, a red pencil for what matters;
+# square corners. On the front page a line-up of the pieces at true scale
+# beside a person 175 cm tall, each drawn from its uploaded drawing and
+# its height, the sections, the new pieces, how the workshop works, the
+# woods and a dark band with an order form. The catalogue - its filters
+# beside the list, the number of pieces beside each option, a wood's
+# swatch beside its name, the smallest and largest width under the box to
+# type it; a piece's page - its gallery, the price, the sizes of its
+# series, its finishes (the one picked goes into the order form), its
+# drawings at true scale with the dimensions, its figures, the order box,
+# more of its series and what goes with it.
+# Which fields are the price, the sizes, the wood and the rest is said on
+# the Appearance page (the settings below): any content type and any
+# field names work; the defaults are the demo site's. Lists (Views) may
+# use the theme's templates: cards, lineup, tiles, sizes.
+# Commissioner and JetBrains Mono, with Cyrillic.
+name: Workbench
+# favicon - the theme's icon (the site's, uploaded on Site information,
+# replaces it). No logo: a wood shaving and the site's name stand for one
+# until the site uploads its own.
+favicon: /static/themes/workbench/images/workbench-icon.svg
+# The theme's description (Appearance page; entity.ThemeInfo).
+description: A workshop's catalogue without a cart - furniture made to order or in stock - with a line-up of the pieces at true scale beside a person, filters with the number of pieces and wood swatches, a piece's page with its drawings and dimensions, its finishes and an order form.
+author: Kosatka
+license: MIT
+# version - this release (the tag vX.Y.Z without its "v"); min_version -
+# the oldest engine release the theme works with.
+version: 0.1.0
+min_version: 0.2.6
+homepage: https://github.com/kosatka-cms/kosatka-theme-workbench
+tags: [light, catalogue, shop, furniture, workshop, made-to-order, responsive]
+screenshot: screenshot.jpg
+# default_region - where new blocks go.
+default_region: bands
+regions:
+  # The header: the main menu (on a phone behind the Menu button).
+  - id: header
+    label: Header
+  # The header's end: a phone number.
+  - id: header_actions
+    label: Header actions
+  # The front page: beside its title (a text and two buttons).
+  - id: intro
+    label: Beside the front page's title
+  # The front page: under its title (the line-up - a View with the
+  # "lineup" template).
+  - id: hero
+    label: Hero
+  # The column beside the content; under it on a narrow screen.
+  - id: sidebar
+    label: Sidebar
+  # Between the page's head and its content.
+  - id: content_top
+    label: Content top
+  - id: content_bottom
+    label: Content bottom
+  # Inside the node page (dynamic/page.html, forum/topic.html).
+  - id: content_inline
+    label: Inside content (content page)
+  # Bands after the content, a block each, its title large.
+  - id: bands
+    label: Bands
+  # The order: on a piece's page a framed box after its figures, under
+  # the title "Order: <the piece>"; elsewhere a dark band at the end of
+  # the page. Its blocks side by side (a text and the form).
+  - id: cta
+    label: Order form
+  # The footer: under the logo, a line about the site.
+  - id: footer_about
+    label: Footer, under the logo
+  # The footer: its blocks side by side in columns.
+  - id: footer
+    label: Footer
+  # The footer's last line (the copyright block on a new site).
+  - id: footer_bottom
+    label: Footer bottom line
+# blocks - the blocks the theme comes with (entity.ThemeBlock): placed
+# when the theme gets its layout for the first time, unless the layout
+# has them.
+blocks:
+  - plugin: copyright
+    region: footer_bottom
+  - title: Powered by Kosatka CMS
+    region: footer_bottom
+    weight: 10
+    body: |
+      <p>Powered by <a href="https://github.com/kosatka-cms/kosatka" target="_blank" rel="noopener">Kosatka CMS</a></p>
+# settings - the theme's options on the Appearance page
+# (entity.ThemeSetting). The fields are named by their machine names;
+# an empty one - the theme does without it.
+settings:
+  - id: item_type
+    label: The content type of the pieces (its pages get the theme's page of a piece)
+    type: text
+    default: item
+    max_length: 64
+  - id: price_field
+    label: "Field: the price (a number)"
+    type: text
+    default: field_price
+    max_length: 64
+  - id: price_from_field
+    label: 'Field: the price is the lowest one, it depends on the size and finish (yes/no; "from" before it)'
+    type: text
+    default: field_price_from
+    max_length: 64
+  - id: width_field
+    label: "Field: the width, cm (a number)"
+    type: text
+    default: field_width
+    max_length: 64
+  - id: depth_field
+    label: "Field: the depth, cm (a number)"
+    type: text
+    default: field_depth
+    max_length: 64
+  - id: height_field
+    label: "Field: the height, cm (a number) - the drawings are drawn to it"
+    type: text
+    default: field_height
+    max_length: 64
+  - id: wood_field
+    label: "Field: the wood (a taxonomy field; its terms' picture is the swatch)"
+    type: text
+    default: field_wood
+    max_length: 64
+  - id: picture_field
+    label: "Field of the terms: their picture (a wood's swatch, a section's photo)"
+    type: text
+    default: field_picture
+    max_length: 64
+  - id: stock_field
+    label: "Field: in stock or made to order (a list)"
+    type: text
+    default: field_stock
+    max_length: 64
+  - id: in_stock_value
+    label: The value of that list for the pieces in stock
+    type: text
+    default: in_stock
+    max_length: 64
+  - id: lead_field
+    label: "Field: how long it takes to make (a text: 4-6 weeks)"
+    type: text
+    default: field_lead
+    max_length: 64
+  - id: code_field
+    label: "Field: the article number (a text)"
+    type: text
+    default: field_code
+    max_length: 64
+  - id: drawing_field
+    label: "Field: the drawings, the front first, then the side (pictures cut to the piece's outline, on a transparent background)"
+    type: text
+    default: field_drawing
+    max_length: 64
+  - id: finishes_field
+    label: "Field: the finishes (pictures, each named by its description: Oak, oil and wax)"
+    type: text
+    default: field_finishes
+    max_length: 64
+  - id: note_field
+    label: "Field: a line under the buttons (a text: other sizes, delivery)"
+    type: text
+    default: field_note
+    max_length: 64
+  - id: sizes_view
+    label: The attached View of the sizes of a piece's series (shown beside its price, with the "sizes" template)
+    type: text
+    default: sizes
+    max_length: 64
+  - id: series_field
+    label: "Field: the series (a taxonomy field)"
+    type: text
+    default: field_series
+    max_length: 64
+  - id: series_view
+    label: The attached View of more of a piece's series (the series' name after its title, a link to the whole series beside it)
+    type: text
+    default: series
+    max_length: 64
+  - id: order_path
+    label: The address of the "Order to your size" buttons - in the header and under a list that finds nothing (empty - no button)
+    type: text
+    default: "/#w-cta"
+    max_length: 200
+  - id: button_filters
+    label: A list's filters shown as buttons, by their parameters (space-separated; the others - as ticks)
+    type: text
+    default: "wood stock"
+    max_length: 200
+  - id: guest_links
+    label: Logging in and registration in the header
+    type: bool
+    default: false

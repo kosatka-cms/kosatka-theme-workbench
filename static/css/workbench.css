@@ -1,0 +1,2381 @@
+/* The workbench theme: paper with a pencil grid, graphite ink, a red
+   pencil for what matters (the buttons, the mark, the numbers of the
+   steps), square corners. Over Bootstrap 5.3 and the engine's base.css;
+   the class prefix w-. */
+
+:root {
+    --w-paper: #f3efe7;
+    --w-card: #fbf9f5;
+    --w-ink: #26241f;
+    --w-soft: #5c574d;
+    --w-line: #d8cfbf;
+    --w-red: #c4421a;
+    --w-red-dark: #a93613;
+    --w-dark: #26241f;
+    --w-pale: #d7cfc1;
+    --w-peach: #f3a07f;
+    --w-photo: #ece5da;
+    --w-grid: rgba(38, 36, 31, .055);
+    --w-font: "Commissioner", "Segoe UI", sans-serif;
+    --w-mono: "JetBrains Mono", ui-monospace, monospace;
+    --w-gutter: clamp(16px, 3vw, 40px);
+    --w-band: clamp(64px, 7vw, 88px);
+
+    --bs-body-font-family: var(--w-font);
+    --bs-body-font-size: 1.125rem;
+    --bs-body-line-height: 1.55;
+    --bs-body-color: var(--w-ink);
+    --bs-body-bg: var(--w-paper);
+    --bs-link-color: var(--w-ink);
+    --bs-link-color-rgb: 38, 36, 31;
+    --bs-link-hover-color: var(--w-red-dark);
+    --bs-link-hover-color-rgb: 169, 54, 19;
+    --bs-border-radius: 0;
+    --bs-border-radius-sm: 0;
+    --bs-border-radius-lg: 0;
+    --bs-border-color: var(--w-line);
+    --bs-secondary-color: var(--w-soft);
+    --bs-emphasis-color: var(--w-ink);
+    --bs-heading-color: var(--w-ink);
+    --bs-primary: var(--w-red);
+    --bs-primary-rgb: 196, 66, 26;
+    --bs-primary-text-emphasis: var(--w-red-dark);
+    --bs-primary-bg-subtle: #f6ddd2;
+    --bs-primary-border-subtle: #e8a993;
+
+    /* The engine's own parts (the pager, a profile, the content form,
+       "Back to top"): the red pencil, square and flat as the rest. */
+    --kosatka-accent: var(--w-red);
+    --kosatka-accent-hover: var(--w-red-dark);
+    --kosatka-accent-strong: var(--w-red-dark);
+    --kosatka-radius: 0;
+    --kosatka-shadow: none;
+    --kosatka-tint: rgba(196, 66, 26, .07);
+    --kosatka-tint-strong: rgba(196, 66, 26, .14);
+    --kosatka-line: var(--w-line);
+    --kosatka-link: var(--w-ink);
+    --kosatka-highlight: #f6ddd2;
+    --kosatka-profile-header-bg: var(--w-card);
+
+    /* The maps module's maps: square, the pins red. */
+    --maps-radius: 0;
+    --maps-pin: var(--w-red);
+    --maps-tag-bg: var(--w-card);
+    --maps-tag-color: var(--w-ink);
+    --maps-tag-border: var(--w-ink);
+    --maps-cluster-bg: var(--w-ink);
+    --maps-cluster-color: var(--w-paper);
+}
+
+/* The page at least the window's height, <main> taking what is left:
+   the footer at the window's foot on a short page. Paper ruled in a
+   pencil grid of 24px. */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--w-paper);
+    background-image: linear-gradient(var(--w-grid) 1px, transparent 1px), linear-gradient(90deg, var(--w-grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: var(--w-ink);
+    font: 400 1.125rem/1.55 var(--w-font);
+}
+
+.w-main {
+    flex: 1 0 auto;
+}
+
+.w-wrap {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1360px;
+    margin-right: auto;
+    margin-left: auto;
+    padding-right: var(--w-gutter);
+    padding-left: var(--w-gutter);
+}
+
+a {
+    color: var(--w-ink);
+    text-decoration-thickness: 1px;
+    text-underline-offset: .2em;
+}
+
+a:hover {
+    color: var(--w-red-dark);
+}
+
+input,
+select,
+button,
+textarea {
+    border-radius: 0;
+    font: inherit;
+}
+
+:focus-visible {
+    outline: 3px solid var(--w-red);
+    outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: var(--w-font);
+    font-weight: 600;
+    letter-spacing: -.035em;
+    text-wrap: balance;
+}
+
+.w-title {
+    margin: 0;
+    font-size: clamp(2.25rem, 4.6vw, 4.125rem);
+    line-height: 1.02;
+}
+
+.w-kicker {
+    margin: 0 0 18px;
+    color: var(--w-soft);
+    font: 500 .875rem/1.3 var(--w-mono);
+    letter-spacing: .02em;
+    text-transform: uppercase;
+}
+
+/* Words for a mouse and for a touch screen ("Point at a piece", "Tap a
+   piece"). */
+.w-touch-only {
+    display: none;
+}
+
+@media (hover: none) {
+    .w-hover-only {
+        display: none;
+    }
+
+    .w-touch-only {
+        display: inline;
+    }
+}
+
+.w-soft {
+    color: var(--w-soft);
+}
+
+.w-label {
+    margin: 0;
+    font-weight: 600;
+}
+
+/* The sizes, the article number: the figures in the mono font. */
+.w-dims,
+.w-piece-code {
+    color: var(--w-soft);
+    font: 500 .9375rem/1.4 var(--w-mono);
+    letter-spacing: -.02em;
+}
+
+/* ---- Buttons ---- */
+
+.w-button,
+.w-button-line,
+.w-main .btn-primary,
+.w-main .btn-outline-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-sizing: border-box;
+    min-height: 52px;
+    padding: 0 26px;
+    border: 0;
+    border-radius: 0;
+    background: var(--w-red);
+    color: #ffffff;
+    font: 600 1.125rem/1 var(--w-font);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.w-button:hover,
+.w-main .btn-primary:hover,
+.w-main .btn-primary:focus {
+    background: var(--w-red-dark);
+    color: #ffffff;
+}
+
+.w-button-line,
+.w-main .btn-outline-secondary {
+    padding: 0 24px;
+    border: 2px solid var(--w-ink);
+    background: transparent;
+    color: var(--w-ink);
+}
+
+.w-button-line:hover,
+.w-main .btn-outline-secondary:hover {
+    background: var(--w-ink);
+    color: var(--w-paper);
+}
+
+/* ---- Forms (the forms module's, the comments', the filters') ---- */
+
+.w-main .form-control,
+.w-main .form-select,
+.w-input,
+.w-select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--w-ink);
+    border-radius: 0;
+    background-color: var(--w-card);
+    color: var(--w-ink);
+    font-size: 1.0625rem;
+    box-shadow: none;
+}
+
+.w-main textarea.form-control {
+    min-height: 7.5rem;
+}
+
+.w-main .form-control:focus,
+.w-main .form-select:focus,
+.w-input:focus,
+.w-select:focus {
+    border-color: var(--w-ink);
+    outline: 3px solid var(--w-red);
+    outline-offset: 0;
+    box-shadow: none;
+}
+
+.w-main .form-control::placeholder,
+.w-input::placeholder {
+    color: #6b665c;
+    opacity: 1;
+}
+
+.w-main .form-label,
+.w-main label {
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
+.w-main .form-text,
+.w-main .text-muted {
+    color: var(--w-soft) !important;
+}
+
+.w-main .form-check-input {
+    border-color: var(--w-ink);
+    border-radius: 0;
+}
+
+.w-main .form-check-input:checked {
+    border-color: var(--w-ink);
+    background-color: var(--w-ink);
+}
+
+.w-select,
+.w-main .form-select {
+    appearance: none;
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2326241f' stroke-width='2'/%3E%3C/svg%3E");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 12px 8px;
+}
+
+/* ---- The header ---- */
+
+.w-header {
+    position: relative;
+    z-index: 1020;
+    top: auto;
+    border: 0;
+    border-bottom: 1.5px solid var(--w-ink);
+    background: var(--w-paper);
+    backdrop-filter: none;
+}
+
+.w-header-inner {
+    display: flex;
+    align-items: center;
+    gap: 18px 34px;
+    min-height: 84px;
+}
+
+.w-branding {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    color: var(--w-ink);
+    text-decoration: none;
+}
+
+.w-header .w-branding:hover {
+    color: var(--w-ink);
+}
+
+.w-brand-mark {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    color: var(--w-red);
+}
+
+.w-name {
+    font: 700 1.6875rem/1 var(--w-font);
+    letter-spacing: -.045em;
+    overflow-wrap: anywhere;
+}
+
+.w-logo {
+    width: auto;
+    max-width: 100%;
+    height: 3rem;
+}
+
+.w-menu {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: 12px 34px;
+    min-width: 0;
+}
+
+.w-header .block {
+    margin: 0;
+}
+
+.w-header .block > h2 {
+    display: none;
+}
+
+.w-header .site-header-region {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    padding-left: 18px;
+}
+
+.w-header .site-header-region .block-menu ul.menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.w-header .site-header-region .block-menu a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--w-ink);
+    text-decoration: none;
+}
+
+.w-header .site-header-region .block-menu a:hover {
+    background: none;
+    color: var(--w-red-dark);
+    text-decoration: underline;
+}
+
+.w-header .site-header-region .block-menu .active > a,
+.w-header .site-header-region .block-menu .active-trail > a {
+    background: none;
+    color: var(--w-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+}
+
+.w-header .language-switcher .nav-link {
+    padding: .5rem .375rem;
+    color: var(--w-ink);
+}
+
+.w-header .language-switcher .nav-link.active {
+    color: var(--w-red);
+}
+
+/* The header's actions: a phone number in the mono font. */
+.w-header-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: .25rem 1.5rem;
+    margin-left: auto;
+}
+
+.w-header-actions .block-content p {
+    margin: 0;
+}
+
+.w-header-actions .block-content a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: 500 1rem/1 var(--w-mono);
+    letter-spacing: -.02em;
+    text-decoration: none;
+}
+
+.w-header-order {
+    flex: none;
+    min-height: 46px;
+    padding: 0 20px;
+    font-size: 1.0625rem;
+}
+
+/* The account: a guest's links, a signed-in user's menu. */
+.w-header .site-account {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 1.25rem;
+    margin: 0;
+}
+
+.w-header .site-account > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+}
+
+.w-header .desktop-user-menu {
+    display: block !important;
+    height: auto;
+    padding-right: 0;
+}
+
+.w-header .user-menu-toggle {
+    gap: .5rem;
+    min-height: 2.75rem;
+    padding: .125rem .75rem .125rem .25rem;
+    border: 1.5px solid var(--w-ink);
+    border-radius: 0;
+    background: transparent;
+    color: var(--w-ink);
+    font-size: 1rem;
+}
+
+.w-header .user-menu-toggle:hover,
+.w-header .user-menu-toggle.active {
+    background: var(--w-ink);
+    color: var(--w-paper);
+}
+
+.w-header .user-avatar-small {
+    width: 2.125rem;
+    height: 2.125rem;
+    border: 0;
+    border-radius: 0;
+}
+
+.w-header .user-dropdown-menu {
+    top: calc(100% + .375rem);
+    min-width: 16rem;
+    padding: .375rem;
+    border: 1.5px solid var(--w-ink);
+    border-radius: 0;
+    background: var(--w-card);
+    box-shadow: none;
+}
+
+.w-header .user-dropdown-menu .dropdown-item {
+    padding: .5rem .75rem;
+    border-radius: 0;
+    color: var(--w-ink);
+    font-size: 1rem;
+}
+
+.w-header .user-dropdown-menu .dropdown-item:hover {
+    background: var(--w-paper);
+    color: var(--w-ink);
+}
+
+.w-menu-toggle {
+    display: none;
+}
+
+/* ---- The head of a page ---- */
+
+.w-head-front {
+    padding-top: clamp(32px, 4vw, 56px);
+}
+
+.w-front {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px 56px;
+    align-items: end;
+}
+
+.w-front-two {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+.w-intro .block {
+    margin: 0;
+}
+
+.w-intro .block > h2 {
+    display: none;
+}
+
+.w-intro .block-content {
+    font-size: 1.25rem;
+    line-height: 1.5;
+}
+
+.w-intro .block-content p {
+    margin: 0;
+}
+
+.w-intro .block-content p + p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.w-hero {
+    margin-top: 52px;
+}
+
+.w-hero .block {
+    margin: 0;
+}
+
+.w-hero .block > h2 {
+    display: none;
+}
+
+.w-head-plain {
+    padding-top: 34px;
+}
+
+.w-head-plain .breadcrumb,
+.w-piece-panel .breadcrumb {
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 .5em;
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: var(--w-soft);
+    font-size: 1rem;
+}
+
+.w-head-plain .breadcrumb a,
+.w-piece-panel .breadcrumb a {
+    color: var(--w-soft);
+}
+
+.w-head-plain .breadcrumb .separator,
+.w-piece-panel .breadcrumb .separator {
+    margin: 0;
+    padding: 0;
+}
+
+.w-head-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 22px;
+    margin: 14px 0 0;
+}
+
+.w-head-title h1,
+.w-head-title .article-title {
+    margin: 0;
+    font-size: clamp(2.25rem, 4.2vw, 3.5rem);
+    line-height: 1.04;
+}
+
+.w-node-title {
+    flex: 1 1 100%;
+}
+
+.w-node-title .node-title,
+.w-node-title h1 {
+    margin: 0 0 8px;
+    font-size: clamp(2.25rem, 4.2vw, 3.5rem);
+    line-height: 1.04;
+}
+
+.w-subtitle,
+.w-subtitle p {
+    margin: 0;
+    color: var(--w-soft);
+    font: 500 1.0625rem/1.4 var(--w-mono);
+    letter-spacing: -.02em;
+}
+
+/* ---- The content row ---- */
+
+.w-page {
+    padding-top: 30px;
+    padding-bottom: var(--w-band);
+}
+
+.w-page-full {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.w-page-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+    gap: 34px 48px;
+    align-items: start;
+}
+
+.w-content > .block,
+.w-content > .lazy-block {
+    margin: 0 0 var(--w-band);
+}
+
+.w-content > .block > h2,
+.w-bands .block > h2,
+.w-section-title,
+.view-attachment > h2,
+.view-header-text h2,
+.w-cta .block > h2 {
+    margin: 0 0 28px;
+    font-size: clamp(1.875rem, 3vw, 2.625rem);
+    line-height: 1.08;
+}
+
+.w-text {
+    max-width: 48rem;
+    font-size: 1.1875rem;
+    line-height: 1.6;
+}
+
+.w-text h2 {
+    margin: 1.6em 0 .5em;
+    font-size: 1.625rem;
+}
+
+.w-text h3 {
+    margin: 1.4em 0 .4em;
+    font-size: 1.3125rem;
+}
+
+/* A View's header text: its title and a link beside it ("The whole
+   catalogue"). */
+.view-header-text:has(h2) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-bottom: 28px;
+}
+
+.view-header-text:has(h2) > * {
+    margin: 0;
+}
+
+.view-header-text:has(h2) a {
+    font-weight: 500;
+}
+
+/* A section's title with a link beside it ("The whole series"). */
+.w-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-bottom: 28px;
+}
+
+.w-section-head .w-section-title {
+    margin: 0;
+}
+
+.w-section-link {
+    font-weight: 500;
+}
+
+/* A term's page: its description, then its content as cards. */
+.w-term .subscriptions-follow {
+    margin: 0 0 18px;
+}
+
+.w-term-about {
+    margin: 0 0 36px;
+}
+
+.w-term-about .w-text > :last-child {
+    margin-bottom: 0;
+}
+
+.w-empty {
+    padding: 36px 0;
+}
+
+.w-empty p {
+    max-width: 32em;
+    margin: 10px 0 0;
+}
+
+.w-empty .w-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    max-width: none;
+    margin-top: 22px;
+}
+
+.w-empty .w-empty-title {
+    margin: 0;
+    font: 600 1.75rem/1.2 var(--w-font);
+    letter-spacing: -.03em;
+}
+
+/* ---- Bands and the order ---- */
+
+.w-bands > * {
+    box-sizing: border-box;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 var(--w-gutter) var(--w-band);
+}
+
+.w-bands .block-content > p:last-child {
+    margin-bottom: 0;
+}
+
+/* How the workshop works (a text block's numbered list): four steps in
+   a row, a red number over each. */
+.w-steps,
+.w-steps-small {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: w-step;
+}
+
+.w-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 28px;
+}
+
+.w-steps > li {
+    padding-top: 18px;
+    border-top: 2px solid var(--w-ink);
+    counter-increment: w-step;
+}
+
+.w-steps > li::before {
+    display: block;
+    color: var(--w-red);
+    font: 500 2.625rem/1 var(--w-mono);
+    content: counter(w-step, decimal-leading-zero);
+}
+
+.w-steps h3 {
+    margin: 16px 0 0;
+    font-size: 1.3125rem;
+    line-height: 1.25;
+    letter-spacing: -.02em;
+}
+
+.w-steps p {
+    margin: 8px 0 0;
+    color: var(--w-soft);
+}
+
+.w-steps-small {
+    display: grid;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.w-steps-small > li {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 10px;
+    counter-increment: w-step;
+}
+
+.w-steps-small > li::before {
+    color: var(--w-red);
+    font: 500 1rem/1.55 var(--w-mono);
+    content: counter(w-step, decimal-leading-zero);
+}
+
+/* The order band (the cta region, but on a piece's page): dark, its
+   blocks side by side - a text, the form. */
+.w-cta {
+    background: var(--w-dark);
+    color: var(--w-paper);
+}
+
+.w-cta-blocks {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 32px 64px;
+    padding-top: 64px;
+    padding-bottom: 64px;
+}
+
+.w-cta-blocks > * {
+    min-width: 0;
+    margin: 0;
+}
+
+.w-cta-blocks > :only-child {
+    grid-column: 1 / -1;
+}
+
+.w-cta .block-content {
+    color: var(--w-pale);
+}
+
+.w-cta .block-content p {
+    max-width: 26em;
+}
+
+.w-cta a,
+.w-cta .block > h2 {
+    color: var(--w-paper);
+}
+
+.w-cta a:hover {
+    color: var(--w-peach);
+}
+
+.w-cta :focus-visible {
+    outline-color: var(--w-peach);
+}
+
+.w-cta .form-control,
+.w-cta .form-select {
+    border-color: var(--w-card);
+}
+
+.w-cta .form-label,
+.w-cta label,
+.w-cta .form-text {
+    color: var(--w-paper) !important;
+}
+
+/* The forms module's form in two columns: the short fields side by
+   side, a text area and the button across. */
+.w-cta form,
+.w-order form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.w-cta form > *,
+.w-order form > * {
+    min-width: 0;
+    margin: 0;
+}
+
+.w-cta form > :has(textarea),
+.w-cta form > :has(button[type="submit"]),
+.w-cta form > :has(.form-check),
+.w-cta form > :not(:has(input, select, textarea, button)),
+.w-order form > :has(textarea),
+.w-order form > :has(button[type="submit"]),
+.w-order form > :has(.form-check),
+.w-order form > :not(:has(input, select, textarea, button)) {
+    grid-column: 1 / -1;
+}
+
+.w-cta form > input[type="hidden"],
+.w-order form > input[type="hidden"] {
+    display: none;
+}
+
+/* ---- A piece's card ---- */
+
+.w-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+    gap: 40px 24px;
+}
+
+.w-card {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+}
+
+.w-card-media {
+    position: relative;
+    margin-bottom: 10px;
+}
+
+.w-card-photo,
+.w-tile-photo {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--w-photo);
+}
+
+.w-card-photo img,
+.w-tile-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* A piece without a photo: its front drawing on the paper. */
+.w-card-photo.w-card-drawing {
+    border: 1px solid var(--w-line);
+    background-color: var(--w-card);
+    background-image: linear-gradient(var(--w-grid) 1px, transparent 1px), linear-gradient(90deg, var(--w-grid) 1px, transparent 1px);
+    background-size: 16px 16px;
+}
+
+.w-card-photo.w-card-drawing img {
+    padding: 8% 10% 0;
+    object-fit: contain;
+    object-position: center bottom;
+}
+
+.w-card-media .w-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+}
+
+.w-card-title,
+.w-tile-title {
+    margin: 0;
+    font: 600 1.25rem/1.25 var(--w-font);
+    letter-spacing: -.02em;
+}
+
+.w-card-title a,
+.w-tile-title a {
+    text-decoration: none;
+}
+
+.w-card:hover .w-card-title a,
+.w-tile:hover .w-tile-title a,
+.w-card-title a:focus-visible,
+.w-tile-title a:focus-visible {
+    color: var(--w-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: .18em;
+}
+
+.w-card .w-dims,
+.w-card-text,
+.w-tile .w-dims,
+.w-tile-text {
+    margin: 0;
+}
+
+.w-card-text,
+.w-tile-text {
+    color: var(--w-soft);
+    font-size: 1rem;
+    line-height: 1.4;
+}
+
+.w-card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin: 4px 0 0;
+}
+
+.w-wood {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--w-soft);
+    font-size: 1rem;
+}
+
+.w-swatch,
+.view-filter-image {
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    object-fit: cover;
+    box-shadow: inset 0 0 0 1px rgba(38, 36, 31, .3);
+}
+
+.w-price {
+    margin-left: auto;
+    font: 600 1.25rem/1.2 var(--w-font);
+    letter-spacing: -.02em;
+    white-space: nowrap;
+}
+
+/* In stock - ink on paper; made to order - how long it takes, framed. */
+.w-badge {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 28px;
+    padding: 0 10px;
+    font: 500 .875rem/1.1 var(--w-font);
+    white-space: nowrap;
+}
+
+.w-badge-in {
+    background: var(--w-ink);
+    color: var(--w-paper);
+}
+
+.w-badge-order {
+    background: var(--w-card);
+    color: var(--w-ink);
+    box-shadow: inset 0 0 0 1.5px var(--w-ink);
+}
+
+/* ---- Tiles: the sections, the woods ---- */
+
+.w-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+    gap: 32px 24px;
+}
+
+.w-tile {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+}
+
+.w-tile-photo {
+    margin-bottom: 10px;
+}
+
+.w-tiles-swatch .w-tile-photo {
+    aspect-ratio: 1;
+}
+
+/* ---- The line-up: the pieces at one scale beside a person ---- */
+
+.w-lineup {
+    --w-cm: 1.4px;
+}
+
+.w-lineup-scroll,
+.w-drawings-scroll {
+    overflow-x: auto;
+}
+
+.w-lineup-line {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: calc(18 * var(--w-cm));
+    min-width: max-content;
+    height: calc(212 * var(--w-cm));
+    margin-top: 44px;
+    padding: 0 4px 0 52px;
+    border-bottom: 2px solid var(--w-ink);
+}
+
+.w-lineup-ticks {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 34px;
+    height: 100%;
+}
+
+.w-lineup-ticks span {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--w-h) * var(--w-cm) - 8px);
+    color: var(--w-soft);
+    font: 500 .8125rem/1 var(--w-mono);
+}
+
+.w-lineup-ticks span::after {
+    position: absolute;
+    top: 50%;
+    right: -14px;
+    width: 8px;
+    border-top: 1px solid var(--w-ink);
+    content: "";
+}
+
+.w-person {
+    position: relative;
+    display: block;
+    flex: none;
+    width: calc(48 * var(--w-cm));
+    height: calc(175 * var(--w-cm));
+    background: url(../images/person.svg) no-repeat center bottom / 100% 100%;
+}
+
+.w-person-label {
+    position: absolute;
+    top: -26px;
+    left: 50%;
+    color: var(--w-soft);
+    font: 500 .8125rem/1 var(--w-mono);
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
+.w-lineup-piece {
+    position: relative;
+    display: block;
+    flex: none;
+    height: calc(var(--w-h) * var(--w-cm));
+    outline-offset: 6px;
+}
+
+.w-lineup-piece img {
+    display: block;
+    width: auto;
+    height: 100%;
+}
+
+.w-lineup-piece::after {
+    position: absolute;
+    right: 0;
+    bottom: -12px;
+    left: 0;
+    height: 4px;
+    content: "";
+}
+
+.w-lineup-piece:hover::after,
+.w-lineup-piece[aria-current="true"]::after {
+    background: var(--w-red);
+}
+
+.w-lineup-cards {
+    margin-top: 22px;
+}
+
+.w-lineup-card {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px 24px;
+    padding: 14px 18px 14px 14px;
+    background: var(--w-card);
+    box-shadow: inset 0 0 0 1px var(--w-line);
+}
+
+.w-lineup-card[hidden] {
+    display: none;
+}
+
+.w-lineup-card > img {
+    display: block;
+    width: 132px;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.w-lineup-card-title {
+    display: block;
+    font: 600 1.375rem/1.2 var(--w-font);
+    letter-spacing: -.025em;
+}
+
+.w-lineup-card .w-dims {
+    display: block;
+    margin-top: 4px;
+}
+
+.w-lineup-card-end {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.w-lineup-card-end .w-price {
+    font-size: 1.375rem;
+}
+
+.w-lineup-card-end .w-button-line {
+    min-height: 46px;
+}
+
+/* ---- The catalogue: the filters beside the list ---- */
+
+.w-catalogue {
+    display: grid;
+    grid-template-columns: 286px minmax(0, 1fr);
+    gap: 28px 48px;
+    align-items: start;
+}
+
+.w-filters {
+    display: grid;
+    gap: 22px;
+    align-content: start;
+    margin: 0;
+}
+
+.w-filter {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 18px 0 0;
+    border: 0;
+    border-top: 1.5px solid var(--w-ink);
+}
+
+.w-filter-label,
+.w-filter > legend {
+    float: left;
+    width: 100%;
+    margin: 0;
+    padding: 0 0 8px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.w-filter-ticks {
+    display: grid;
+    gap: 0;
+}
+
+.w-option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.w-option.is-empty {
+    opacity: .45;
+}
+
+.view-filter-count,
+.view-filter-range {
+    font: 500 .875rem/1 var(--w-mono);
+}
+
+/* Ticks: a box, the name, the count at the right. */
+.w-filter-ticks .w-option {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    gap: 10px;
+    min-height: 40px;
+    font-weight: 400;
+}
+
+.w-filter-ticks .w-option:has(.view-filter-image) {
+    grid-template-columns: 22px auto minmax(0, 1fr) auto;
+}
+
+.w-filter-ticks input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--w-ink);
+    cursor: pointer;
+}
+
+/* Buttons: framed, filled with ink when chosen; the box hidden. */
+.w-filter-pills .w-option {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 12px;
+    box-shadow: inset 0 0 0 1.5px var(--w-ink);
+}
+
+.w-filter-pills .w-option:has(input:checked) {
+    background: var(--w-ink);
+    color: var(--w-paper);
+}
+
+.w-filter-pills .w-option:has(input:focus-visible) {
+    outline: 3px solid var(--w-red);
+    outline-offset: 2px;
+}
+
+.w-filter-pills input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    clip-path: inset(50%);
+}
+
+/* A box to type in under its name, the range found at the right. */
+.w-filter-text {
+    display: block;
+}
+
+.w-filter-text .view-filter-range,
+.w-filter-group .view-filter-range {
+    position: absolute;
+    top: 22px;
+    right: 0;
+    color: var(--w-soft);
+    font-weight: 400;
+}
+
+.w-filter-text .w-filter-label {
+    float: none;
+    display: block;
+    padding-right: 7em;
+}
+
+/* "Width, cm: from" and "to" together (workbench.js): side by side
+   under "Width, cm", each named by its placeholder. */
+.w-filter-group {
+    gap: 0 12px;
+}
+
+.w-filter-group > legend {
+    flex: 0 0 100%;
+    padding-right: 7em;
+}
+
+.w-filter-group .w-filter-text {
+    position: static;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+}
+
+.w-filter-group .w-filter-text .w-filter-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.w-filter-group .w-filter-text + .w-filter-text .view-filter-range {
+    display: none;
+}
+
+.w-filters-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.w-reset {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-underline-offset: .2em;
+}
+
+/* With the script the list follows the filters as they change: the
+   Show button only on a phone (the filters fold there). */
+.w-js .w-filters-show {
+    display: none;
+}
+
+/* The filters fold behind this button only on a phone (workbench.js
+   shows it). */
+.w-catalogue .w-filters-toggle {
+    display: none;
+    width: 100%;
+    min-height: 48px;
+}
+
+.w-list-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 20px;
+    min-height: 48px;
+    margin-bottom: 26px;
+    padding-bottom: 18px;
+    border-bottom: 1.5px solid var(--w-ink);
+}
+
+.w-found {
+    margin: 0;
+    font: 600 1.375rem/1.2 var(--w-font);
+    letter-spacing: -.025em;
+}
+
+.w-sort {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-weight: 400;
+}
+
+.w-sort .w-select {
+    width: auto;
+    min-height: 44px;
+    padding: 0 30px 0 4px;
+    border: 0;
+    border-bottom: 2px solid var(--w-ink);
+    background-color: transparent;
+    background-position: right 4px center;
+    font-weight: 500;
+}
+
+/* ---- The pager ---- */
+
+.w-main .pagination {
+    display: block;
+    margin: 44px 0 0;
+    padding-top: 24px;
+    border-top: 1.5px solid var(--w-ink);
+}
+
+.w-main .pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.w-main .pager li a,
+.w-main .pager-current,
+.w-main .pager-ellipsis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--w-ink);
+    font: 500 1.0625rem/1 var(--w-mono);
+    text-decoration: none;
+    box-shadow: inset 0 0 0 1.5px var(--w-ink);
+}
+
+.w-main .pager li a:hover {
+    background: var(--w-card);
+    color: var(--w-red-dark);
+}
+
+.w-main .pager-current {
+    background: var(--w-ink);
+    color: var(--w-paper);
+}
+
+.w-main .pager-ellipsis {
+    box-shadow: none;
+}
+
+/* ---- A piece's page ---- */
+
+/* The core's reading width (article.node) is for texts: a piece takes
+   the page. */
+.w-piece {
+    --kosatka-reading: none;
+}
+
+.w-piece-top {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: "gallery panel" "texts panel";
+    grid-template-rows: auto 1fr;
+    gap: 0 56px;
+    align-items: start;
+    padding-top: 34px;
+}
+
+.w-piece-gallery {
+    grid-area: gallery;
+    min-width: 0;
+}
+
+.w-piece-panel {
+    grid-area: panel;
+    min-width: 0;
+}
+
+.w-piece-texts {
+    grid-area: texts;
+    min-width: 0;
+    max-width: 40em;
+    margin-top: 36px;
+}
+
+.w-piece-text + .w-piece-text {
+    margin-top: 28px;
+}
+
+.w-piece-text .w-section-title {
+    margin-bottom: 14px;
+    font-size: 1.75rem;
+}
+
+.w-gallery-picture {
+    margin: 0;
+}
+
+.w-gallery-picture + .w-gallery-picture {
+    margin-top: 12px;
+}
+
+.w-js .w-gallery-picture:not(.is-shown) {
+    display: none;
+}
+
+.w-gallery-picture img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--w-photo);
+}
+
+.w-gallery-thumbs {
+    display: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.w-js .w-gallery-thumbs {
+    display: grid;
+}
+
+.w-gallery-thumb {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.w-gallery-thumb img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.w-gallery-thumb[aria-pressed="true"] {
+    box-shadow: 0 0 0 3px var(--w-ink);
+}
+
+.w-piece-panel .node-actions,
+.w-piece-panel .node-links {
+    margin: 10px 0 0;
+}
+
+.w-piece-title {
+    margin-top: 14px;
+    font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+}
+
+.w-piece-code {
+    margin: 10px 0 0;
+    font-size: 1rem;
+}
+
+.w-piece-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    margin: 18px 0 0;
+}
+
+.w-piece-price b {
+    font: 600 2.5rem/1 var(--w-font);
+    letter-spacing: -.04em;
+}
+
+.w-piece-price span,
+.w-piece-note {
+    color: var(--w-soft);
+    font-size: 1rem;
+}
+
+.w-piece-stock {
+    margin: 16px 0 0;
+}
+
+.w-piece-sizes {
+    margin-top: 28px;
+}
+
+.w-sizes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.w-sizes > :not(a) {
+    display: contents;
+}
+
+.w-size {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 64px;
+    min-height: 44px;
+    padding: 0 12px;
+    font: 500 1rem/1 var(--w-mono);
+    text-decoration: none;
+    box-shadow: inset 0 0 0 1.5px var(--w-ink);
+}
+
+.w-size:hover {
+    background: var(--w-card);
+}
+
+.w-size[aria-current="page"] {
+    background: var(--w-ink);
+    color: var(--w-paper);
+}
+
+.w-finishes {
+    min-width: 0;
+    margin: 26px 0 0;
+    padding: 0;
+    border: 0;
+}
+
+.w-finishes > legend {
+    float: none;
+    padding: 0;
+    font-size: 1.125rem;
+}
+
+.w-finish-name {
+    font-weight: 400;
+}
+
+.w-finish-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 10px;
+    margin-top: 14px;
+}
+
+.w-finish {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    justify-items: center;
+    width: 88px;
+    margin: 0;
+    font-size: .875rem;
+    font-weight: 400;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+}
+
+.w-finish input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    clip-path: inset(50%);
+}
+
+.w-finish img {
+    display: block;
+    width: 62px;
+    height: 62px;
+    object-fit: cover;
+}
+
+.w-finish:has(input:checked) img {
+    box-shadow: 0 0 0 3px var(--w-paper), 0 0 0 5px var(--w-ink);
+}
+
+.w-finish:has(input:focus-visible) {
+    outline: 3px solid var(--w-red);
+    outline-offset: 2px;
+}
+
+.w-piece-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 30px 0 0;
+}
+
+.w-piece-actions .w-button {
+    flex: 1 1 220px;
+}
+
+.w-piece-actions .w-button-line {
+    flex: 1 1 160px;
+}
+
+.w-piece-note {
+    margin: 22px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--w-line);
+    line-height: 1.5;
+}
+
+.w-section {
+    padding-top: clamp(56px, 6vw, 84px);
+}
+
+.w-piece-figures {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 40px 56px;
+    align-items: start;
+}
+
+.w-piece-figures-one {
+    grid-template-columns: minmax(0, 48rem);
+}
+
+.w-piece-drawings .w-soft {
+    margin: -16px 0 34px;
+}
+
+/* The drawings: the front and the side at one scale beside the person,
+   standing on a line; the dimensions drawn under and beside them. */
+.w-drawings {
+    --w-cm: 1.75px;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 64px;
+    min-width: max-content;
+    height: calc(180 * var(--w-cm));
+    padding: 0 40px 66px 4px;
+}
+
+.w-drawings::after {
+    position: absolute;
+    right: 0;
+    bottom: 64px;
+    left: 0;
+    border-top: 2px solid var(--w-ink);
+    content: "";
+}
+
+.w-drawings .w-person {
+    background-image: url(../images/person.svg);
+}
+
+.w-drawing {
+    position: relative;
+    display: block;
+    flex: none;
+    height: calc(var(--w-h) * var(--w-cm));
+}
+
+.w-drawing img {
+    display: block;
+    width: auto;
+    height: 100%;
+}
+
+.w-dim-x {
+    position: absolute;
+    top: calc(100% + 26px);
+    right: 0;
+    left: 0;
+    height: 0;
+    border-top: 1px solid var(--w-ink);
+}
+
+.w-dim-y {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(100% + 24px);
+    width: 0;
+    border-left: 1px solid var(--w-ink);
+}
+
+.w-dim-x::before,
+.w-dim-x::after {
+    position: absolute;
+    top: -7px;
+    width: 1px;
+    height: 13px;
+    background: var(--w-ink);
+    content: "";
+}
+
+.w-dim-x::before {
+    left: 0;
+}
+
+.w-dim-x::after {
+    right: 0;
+}
+
+.w-dim-y::before,
+.w-dim-y::after {
+    position: absolute;
+    left: -7px;
+    width: 13px;
+    height: 1px;
+    background: var(--w-ink);
+    content: "";
+}
+
+.w-dim-y::before {
+    top: 0;
+}
+
+.w-dim-y::after {
+    bottom: 0;
+}
+
+.w-dim-label {
+    position: absolute;
+    padding: 0 6px;
+    background: var(--w-paper);
+    font: 500 .9375rem/1.2 var(--w-mono);
+    white-space: nowrap;
+}
+
+.w-dim-under {
+    top: calc(100% + 15px);
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.w-person .w-dim-under {
+    color: var(--w-soft);
+}
+
+.w-dim-right {
+    top: 50%;
+    left: calc(100% + 24px);
+    transform: translate(-50%, -50%);
+}
+
+/* The specifications: the engine's lines ("Wood: Oak") as a table, the
+   name in its column, a line between them. */
+.w-spec {
+    margin-top: -6px;
+}
+
+.w-spec .item-characteristic {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.w-spec p,
+.w-spec .field-dates-line {
+    position: relative;
+    margin: 0;
+    padding: 11px 0 11px min(11em, 42%);
+    border-top: 1px solid var(--w-line);
+}
+
+.w-spec .field-list {
+    position: absolute;
+    top: 11px;
+    left: 0;
+    width: min(10.5em, 40%);
+    color: var(--w-soft);
+}
+
+.w-spec .item-fieldgroup {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.w-spec .field-list-group-label {
+    margin: 18px 0 8px;
+    font-size: 1.125rem;
+}
+
+/* The order box on a piece's page: framed on a card, the title and the
+   first block on the left, the last one (the form) on the right. */
+.w-order-box {
+    grid-template-rows: auto 1fr;
+    gap: 16px 64px;
+    padding: clamp(22px, 3vw, 44px);
+    background: var(--w-card);
+    box-shadow: inset 0 0 0 1.5px var(--w-ink);
+}
+
+.w-order-box > .w-order-title {
+    grid-column: 1;
+    margin: 0;
+}
+
+.w-order-box > :nth-child(2) {
+    grid-column: 1;
+}
+
+.w-order-box > :nth-child(2) > h2 {
+    display: none;
+}
+
+.w-order-box > :last-child:not(:nth-child(2)) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+}
+
+.w-order-box > :last-child:not(:nth-child(2)) > h2 {
+    display: none;
+}
+
+.w-order-box > :nth-child(2):last-child {
+    grid-column: 1 / -1;
+}
+
+.w-order .block-content {
+    color: var(--w-soft);
+}
+
+.w-order .block-content p {
+    margin: 0;
+}
+
+.w-piece-footer .view-attachment {
+    padding-top: clamp(56px, 6vw, 84px);
+}
+
+.w-piece-footer .view-attachment > h2 {
+    margin-bottom: 28px;
+}
+
+.w-piece-footer > *:last-child {
+    margin-bottom: var(--w-band);
+}
+
+.w-piece-footer .content-inline-region,
+.w-piece-footer > .block {
+    box-sizing: border-box;
+    max-width: 1360px;
+    margin-right: auto;
+    margin-left: auto;
+    padding-right: var(--w-gutter);
+    padding-left: var(--w-gutter);
+}
+
+.w-piece-bar {
+    display: none;
+}
+
+/* ---- The engine's cards (log in, a profile) and "Back to top" ---- */
+
+.w-main :is(.auth-card, .auth-card .form-control, .auth-card .btn, .user-profile-page, .profile-header, .profile-card, .profile-comment-item, .two-factor-card, .empty-state, .field-images, .field-image-row, .field-image-thumb, .field-image-btn),
+.back-to-top {
+    border-radius: 0;
+}
+
+.w-main .auth-card {
+    border: 1.5px solid var(--w-ink);
+    background: var(--w-card);
+    box-shadow: none;
+}
+
+.back-to-top {
+    background: var(--w-ink);
+    color: var(--w-paper);
+}
+
+.back-to-top:hover {
+    background: var(--w-red);
+    color: #ffffff;
+}
+
+/* A term's page: its pieces as cards. */
+.w-main .taxonomy-term-items,
+.w-main .term-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+    gap: 40px 24px;
+}
+
+/* ---- The footer ---- */
+
+.w-footer {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid #4a463e;
+    background: var(--w-dark);
+    color: var(--w-pale);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+}
+
+.w-footer a {
+    color: var(--w-paper);
+}
+
+.w-footer a:hover {
+    color: var(--w-peach);
+}
+
+.w-footer :focus-visible {
+    outline-color: var(--w-peach);
+}
+
+.w-footer-columns {
+    display: grid;
+    grid-template-columns: minmax(min(230px, 100%), 1fr) minmax(0, 3fr);
+    gap: 32px 48px;
+    padding-top: 56px;
+    padding-bottom: 40px;
+}
+
+.w-footer-brand {
+    display: inline-flex;
+    align-items: center;
+    align-self: start;
+    gap: 10px;
+    min-height: 48px;
+    font: 700 1.6875rem/1 var(--w-font);
+    letter-spacing: -.045em;
+    text-decoration: none;
+}
+
+.w-footer-brand .w-brand-mark {
+    color: var(--w-peach);
+}
+
+.w-footer-about .block {
+    max-width: 19em;
+    margin: 12px 0 0;
+    color: var(--w-pale);
+}
+
+.w-footer-about p {
+    margin: 0;
+}
+
+.w-footer-blocks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 32px 48px;
+    margin: 0;
+}
+
+.w-footer-blocks .block {
+    margin: 0;
+}
+
+.w-footer-blocks .block > h2 {
+    margin: 0 0 12px;
+    color: var(--w-pale);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+.w-footer-blocks ul {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.w-footer-blocks .block-menu a {
+    padding: 0;
+    background: none;
+}
+
+.w-footer-blocks p {
+    margin: 0 0 6px;
+}
+
+.w-footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 28px;
+    padding-top: 18px;
+    padding-bottom: 26px;
+    border-top: 1px solid #4a463e;
+    font-size: .9375rem;
+}
+
+.w-footer-row:empty {
+    display: none;
+}
+
+.w-footer-row .block {
+    margin: 0;
+}
+
+.w-footer-row .block > h2 {
+    display: none;
+}
+
+.w-footer-row p {
+    margin: 0;
+}
+
+/* ---- A narrow screen ---- */
+
+@media (max-width: 61.98rem) {
+    .w-header-inner {
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        min-height: 72px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    .w-branding {
+        flex: 1 1 0;
+        margin-right: auto;
+    }
+
+    .w-menu {
+        flex: 1 0 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .w-menu-toggle:not([hidden]) {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 14px;
+        border: 0;
+        background: transparent;
+        color: var(--w-ink);
+        font-weight: 500;
+        box-shadow: inset 0 0 0 1.5px var(--w-ink);
+    }
+
+    .w-header.is-open .w-menu-toggle {
+        background: var(--w-ink);
+        color: var(--w-paper);
+    }
+
+    .w-js .w-header:not(.is-open) .w-menu-toggle:not([hidden]) ~ .w-menu {
+        display: none;
+    }
+
+    .w-header .site-header-region {
+        padding-left: 0;
+    }
+
+    .w-header .site-header-region .block-menu ul.menu {
+        display: grid;
+    }
+
+    .w-header .site-header-region .block-menu li a {
+        display: flex;
+        min-height: 48px;
+        border-top: 1px solid var(--w-line);
+    }
+
+    .w-header-actions {
+        margin: 0;
+    }
+
+    .w-header-order {
+        margin-bottom: 8px;
+    }
+
+    .w-front-two,
+    .w-cta-blocks,
+    .w-piece-figures,
+    .w-page-side {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .w-hero {
+        margin-top: 36px;
+    }
+
+    .w-lineup-card {
+        grid-template-columns: 96px minmax(0, 1fr);
+    }
+
+    .w-lineup-card > img {
+        width: 96px;
+    }
+
+    .w-lineup-card-end {
+        grid-column: 1 / -1;
+        justify-content: space-between;
+    }
+
+    .w-catalogue {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .w-catalogue .w-filters-toggle:not([hidden]) {
+        display: flex;
+    }
+
+    .w-js .w-filters-toggle:not([hidden]) ~ .w-filters {
+        display: none;
+    }
+
+    .w-js .w-catalogue.is-open .w-filters {
+        display: grid;
+        margin-top: 14px;
+    }
+
+    .w-js .w-filters-show {
+        display: inline-flex;
+        flex: 1 1 100%;
+    }
+
+    .w-piece-top {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "gallery" "panel" "texts";
+        grid-template-rows: none;
+        gap: 28px;
+    }
+
+    .w-piece-texts {
+        margin-top: 0;
+    }
+
+    .w-order-box {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+    }
+
+    .w-order-box > :last-child:not(:nth-child(2)) {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .w-piece-bar {
+        position: sticky;
+        bottom: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px var(--w-gutter);
+        background: var(--w-card);
+        box-shadow: 0 -1.5px 0 var(--w-ink);
+    }
+
+    .w-piece-bar > span {
+        display: grid;
+        line-height: 1.2;
+    }
+
+    .w-piece-bar b {
+        font: 600 1.25rem/1.2 var(--w-font);
+    }
+
+    .w-piece-bar small {
+        color: var(--w-soft);
+        font-size: .875rem;
+    }
+
+    .w-piece-bar .w-button {
+        min-height: 48px;
+        padding: 0 22px;
+    }
+
+    .w-footer-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 38.75rem) {
+    .w-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 26px 14px;
+    }
+
+    .w-cards .w-card-title {
+        font-size: 1.0625rem;
+    }
+
+    .w-cards .w-price {
+        font-size: 1.0625rem;
+    }
+
+    .w-cards .w-dims {
+        font-size: .8125rem;
+    }
+
+    .w-cards .w-badge {
+        min-height: 24px;
+        padding: 0 7px;
+        font-size: .75rem;
+    }
+
+    .w-cards .w-wood {
+        display: none;
+    }
+
+    .w-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px 14px;
+    }
+
+    .w-cta form,
+    .w-order form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .w-spec p {
+        padding-left: 0;
+        padding-top: 32px;
+    }
+
+    .w-spec .field-list {
+        width: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}

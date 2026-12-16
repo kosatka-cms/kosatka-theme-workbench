@@ -1,0 +1,38 @@
+{{/* w_page_head - the head of a page (layout.html):
+       - the front page: the site's name small over its slogan (the
+         title), the intro region beside them (a text and two buttons),
+         the hero region under them (the line-up, views/lineup.html);
+       - a piece's page: nothing - its own page lays out its head
+         (page/node.html);
+       - any other page: the breadcrumb, the title (a content item's with
+         its actions), a View page's header text beside it (the
+         catalogue's "20 pieces of solid wood"). */}}
+{{define "w_page_head"}}
+{{$hero := and (not .servicePage) (regionHasBlocks "hero" .)}}
+{{$intro := and (not .servicePage) (regionHasBlocks "intro" .)}}
+{{if .isHomepage}}
+<div class="w-head w-head-front">
+    <div class="w-wrap">
+        <div class="w-front{{if $intro}} w-front-two{{end}}">
+            <div class="w-front-title">
+                {{if .siteSlogan}}<p class="w-kicker">{{.siteName}}</p>
+                <h1 class="w-title w-title-front">{{.siteSlogan}}</h1>{{else}}<h1 class="w-title w-title-front">{{.siteName}}</h1>{{end}}
+            </div>
+            {{if $intro}}<div class="w-intro">{{template "region_blocks" (dict "Region" (region "intro") "Ctx" .)}}</div>{{end}}
+        </div>
+        {{if $hero}}<div class="w-hero">{{template "region_blocks" (dict "Region" (region "hero") "Ctx" .)}}</div>{{end}}
+    </div>
+</div>
+{{else if not (renderBlock "w_is_piece" .)}}
+<div class="w-head w-head-plain">
+    <div class="w-wrap">
+        {{template "breadcrumb" .}}
+        <div class="w-head-title">
+            {{if .item}}<div class="w-node-title">{{renderOptional "node" "header" .}}</div>{{else}}{{template "title" .}}{{end}}
+            {{if and .viewURLPath .headerText}}<div class="w-subtitle">{{rawHTML .headerText}}</div>{{end}}
+        </div>
+    </div>
+    {{if $hero}}<div class="w-wrap w-hero">{{template "region_blocks" (dict "Region" (region "hero") "Ctx" .)}}</div>{{end}}
+</div>
+{{end}}
+{{end}}

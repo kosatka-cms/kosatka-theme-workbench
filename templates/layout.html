@@ -1,0 +1,37 @@
+{{/* The workbench page: the header; then, in <main>, the page's head
+     (partials/page_head.html: on the front page its title, the intro
+     region beside it and the hero region under it - the line-up; a
+     piece's gallery, its text and the panel with its price; elsewhere the
+     breadcrumb and the title), the content row (partials/main_column.html),
+     the bands (a block each, its title large) and the order (the cta
+     region: a dark band with its blocks side by side; on a piece's page
+     its own page shows it, a framed box before the lists of other
+     pieces) - each only when its region has blocks for this page and it
+     isn't a service page (.servicePage: an editor's form, an error page);
+     the footer. <main> carries the words workbench.js puts on its
+     buttons. */}}
+{{template "header" .}}
+
+<main id="main-content" class="w-main" data-filters-label="{{t "Filters"}}" data-hide-filters-label="{{t "Hide the filters"}}">
+    {{template "w_page_head" .}}
+
+    {{template "main_column" .}}
+
+    {{if and (not .servicePage) (regionHasBlocks "bands" .)}}
+    <div class="w-bands">
+        {{template "region_blocks" (dict "Region" (region "bands") "Ctx" .)}}
+    </div>
+    {{end}}
+    {{if and (not .servicePage) (not (renderBlock "w_is_piece" .)) (regionHasBlocks "cta" .)}}
+    <div class="w-cta" id="w-cta">
+        <div class="w-wrap w-cta-blocks">
+            {{template "region_blocks" (dict "Region" (region "cta") "Ctx" .)}}
+        </div>
+    </div>
+    {{end}}
+</main>
+
+{{/* The enabled modules' markup at the end of the page
+     (page_end_<module>, e.g. the error report form). */}}
+{{moduleHook "page_end" .}}
+{{template "footer" .}}

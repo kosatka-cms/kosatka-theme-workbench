@@ -1,0 +1,20 @@
+{{/* The workbench theme's hooks (see the engine's partials/theme_head.html):
+     theme_framework - Bootstrap 5.3 and the theme's fonts (css/fonts.css,
+     static/fonts: Commissioner and JetBrains Mono, with Cyrillic), and
+     before the page paints the class w-js (the menu and a list's filters
+     fold on a phone only when the theme's script can open them);
+     theme_head - the engine's base.css with the theme's workbench.css over
+     it; theme_editor_css - the same for the editors. */}}
+{{define "theme_framework"}}
+    <script>document.documentElement.classList.add("w-js");</script>
+    <link rel="stylesheet" href="{{ staticCSS "bootstrap" }}">
+    <link rel="stylesheet" href="{{ themeCSS "fonts" }}">
+{{end}}
+{{define "theme_head"}}
+    <link rel="stylesheet" href="{{ staticCSS "base" }}">
+    <link rel="stylesheet" href="{{ themeCSS "workbench" }}">
+{{end}}
+{{/* The editors' text as the page's: Bootstrap, the fonts, base.css and
+     workbench.css, then a subtheme's stylesheets (TinyMCE's content_css is
+     a comma-separated list). */}}
+{{define "theme_editor_css"}}{{ staticCSS "bootstrap" }},{{ themeCSS "fonts" }},{{ staticCSS "base" }},{{ themeCSS "workbench" }}{{range themeStylesheets}},{{.}}{{end}}{{end}}

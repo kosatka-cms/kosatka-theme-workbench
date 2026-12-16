@@ -1,0 +1,9 @@
+{{/* view_tiles - a View of terms as tiles (the display's Theme
+     template: tiles): each term's picture (the picture_field setting) in
+     a 4:3 frame, its name and the number of its items, when the View
+     shows it (term_count), else its description; a term links where the
+     View says (the catalogue filtered by it). Five in a row by the width
+     there is, two on a phone. */}}
+{{define "view_tiles"}}
+{{template "w_tiles" (dict "Ctx" . "Shape" "photo")}}
+{{end}}

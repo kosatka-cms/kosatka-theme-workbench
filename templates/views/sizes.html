@@ -1,0 +1,9 @@
+{{/* view_sizes - the other sizes of a piece's series (the display's
+     Theme template: sizes; an attachment, the sizes_view setting): each a
+     button with its width (the width_field setting) leading to its page.
+     The piece's page shows them beside its price with its own width
+     among them, in order (page/node.html, workbench.js). */}}
+{{define "view_sizes"}}
+{{$wf := themeSetting "width_field"}}
+{{range $it := .items}}{{with index $it.Fields $wf}}<a class="w-size" href="{{$it.Node.URL}}" data-width="{{.}}">{{formatNumber . -1}}<span class="visually-hidden">: {{$it.Node.Title}}</span></a>{{end}}{{end}}
+{{end}}

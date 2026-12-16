@@ -1,0 +1,24 @@
+{{/* view_attachments - the Views attached to a content page (the
+     engine's partials/view_attachments.html), each a section of the
+     page's width under its title: more of the piece's series, what goes
+     with it (views/cards.html). The series' one (the series_view
+     setting) has the piece's series (the series_field setting) after its
+     title and a link to the whole series beside it, when the series has
+     a page. The sizes of the series (the sizes_view setting) are left
+     out: a piece's page shows them beside its price (page/node.html). */}}
+{{define "view_attachments"}}
+{{$sizes := themeSetting "sizes_view"}}{{$seriesView := themeSetting "series_view"}}
+{{$series := false}}{{with $.fieldTerms}}{{range index . (themeSetting "series_field")}}{{if not $series}}{{$series = .}}{{end}}{{end}}{{end}}
+{{range .viewAttachments}}{{if ne .MachineName $sizes}}
+{{$mine := and $series (eq .MachineName $seriesView)}}
+<section class="w-wrap w-section view-attachment view-attachment-{{.MachineName}}">
+    {{if $mine}}
+    <div class="w-section-head">
+        {{if .ShowTitle}}<h2 class="w-section-title">{{.Title}} {{termName $series}}</h2>{{end}}
+        {{if $series.HasPublicPage}}<a class="w-section-link" href="{{localURL (print "/" $series.Slug)}}">{{t "The whole series"}}</a>{{end}}
+    </div>
+    {{else if .ShowTitle}}<h2 class="w-section-title">{{.Title}}</h2>{{end}}
+    <div class="block-content">{{.HTML}}</div>
+</section>
+{{end}}{{end}}
+{{end}}

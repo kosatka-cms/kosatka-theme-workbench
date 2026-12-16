@@ -1,0 +1,8 @@
+{{/* view_swatches - a View of terms as square swatches with a line
+     under each (the display's Theme template: swatches): the woods, the
+     finishes - each term's picture (the picture_field setting), its name
+     and its description (or the number of its items, when the View shows
+     it). */}}
+{{define "view_swatches"}}
+{{template "w_tiles" (dict "Ctx" . "Shape" "swatch")}}
+{{end}}

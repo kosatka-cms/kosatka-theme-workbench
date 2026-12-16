@@ -1,0 +1,47 @@
+{{/* view_lineup - a View's pieces in a line at one scale, beside a
+     person 175 cm tall (the display's Theme template: lineup): each
+     drawn from its first drawing (the drawing_field setting: a picture
+     cut to the piece's outline, the front view) as tall as its height
+     (the height_field setting) says, with the heights marked on the
+     left. A piece pointed at or in focus shows its card under the line;
+     on a touch screen the first tap shows it, the next one opens the
+     piece (workbench.js; without the script - the first one's card). Pieces without
+     a drawing or a height are left out. On a narrow screen the line
+     scrolls sideways. */}}
+{{define "view_lineup"}}
+{{$hf := themeSetting "height_field"}}{{$df := themeSetting "drawing_field"}}{{$pf := themeSetting "price_field"}}
+<div class="w-lineup" data-lineup>
+    <p class="w-kicker"><span class="w-hover-only">{{t "All at one scale, beside a person 175 cm tall. Point at a piece"}}</span><span class="w-touch-only">{{t "All at one scale, beside a person 175 cm tall. Tap a piece"}}</span></p>
+    <div class="w-lineup-scroll">
+        <div class="w-lineup-line">
+            <div class="w-lineup-ticks" aria-hidden="true">{{range $c := (dict "a" 50 "b" 100 "c" 150 "d" 200)}}<span style="--w-h: {{$c}}">{{$c}}</span>{{end}}</div>
+            <span class="w-person" role="img" aria-label="{{t "A person 175 cm tall, for scale"}}"><span class="w-person-label" aria-hidden="true">175&nbsp;{{t "cm"}}</span></span>
+            {{range $i, $it := .items}}{{$h := index $it.Fields $hf}}{{$d := index $it.Pictures $df}}
+            {{if and $h $d}}
+            {{$dims := renderBlock "w_dims" (dict "W" (index $it.Fields (themeSetting "width_field")) "D" (index $it.Fields (themeSetting "depth_field")) "H" $h)}}
+            <a class="w-lineup-piece" href="{{$it.Node.URL}}" style="--w-h: {{$h}}" data-piece="{{$i}}"{{if not $i}} aria-current="true"{{end}} aria-label="{{$it.Node.Title}}, {{$dims}}">{{img (styledPicture (index $d 0) "") ""}}</a>
+            {{end}}
+            {{end}}
+        </div>
+    </div>
+    <div class="w-lineup-cards" aria-live="polite">
+        {{range $i, $it := .items}}{{$h := index $it.Fields $hf}}{{$d := index $it.Pictures $df}}
+        {{if and $h $d}}
+        {{$pdef := false}}{{with index $it.Defs $pf}}{{if .ID}}{{$pdef = .}}{{end}}{{end}}
+        {{$wood := false}}{{range index $it.Terms (themeSetting "wood_field")}}{{if not $wood}}{{$wood = .}}{{end}}{{end}}
+        <div class="w-lineup-card" data-card="{{$i}}"{{if $i}} hidden{{end}}>
+            {{with $it.MainImage}}{{if .URI}}{{img (styledPicture . $it.ImageStyle) ""}}{{end}}{{end}}
+            <div class="w-lineup-card-text">
+                <b class="w-lineup-card-title">{{$it.Node.Title}}</b>
+                <span class="w-dims">{{template "w_dims" (dict "W" (index $it.Fields (themeSetting "width_field")) "D" (index $it.Fields (themeSetting "depth_field")) "H" $h)}}{{if $wood}}, {{termName $wood}}{{end}}</span>
+            </div>
+            <div class="w-lineup-card-end">
+                {{with index $it.Fields $pf}}<b class="w-price">{{template "w_money" (dict "Value" . "Def" $pdef "From" (index $it.Fields (themeSetting "price_from_field")))}}</b>{{end}}
+                <a class="w-button-line" href="{{$it.Node.URL}}">{{t "Details"}}<span class="visually-hidden">: {{$it.Node.Title}}</span></a>
+            </div>
+        </div>
+        {{end}}
+        {{end}}
+    </div>
+</div>
+{{end}}

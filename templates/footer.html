@@ -1,0 +1,27 @@
+{{/* The workbench footer, a dark band: the shaving and the site's name
+     with the footer_about region under them (a line about the site),
+     the footer region's blocks side by side in columns, a line with the
+     footer_bottom region (the copyright block, the theme's - theme.yaml
+     "blocks"); the engine's scripts, the theme's (workbench.js) and the
+     document end (html_scripts, html_end). */}}
+{{define "footer"}}
+<footer class="site-footer w-footer">
+    <div class="w-wrap w-footer-columns">
+        <div class="w-footer-about">
+            <a class="w-footer-brand" href="{{localURL "/"}}">{{template "w_mark" "w-brand-mark"}}<span>{{.siteName}}</span></a>
+            {{if regionHasBlocks "footer_about" .}}{{template "region_blocks" (dict "Region" (region "footer_about") "Ctx" .)}}{{end}}
+        </div>
+        {{if regionHasBlocks "footer" .}}
+        <div class="site-footer-region w-footer-blocks">
+            {{template "region_blocks" (dict "Region" (region "footer") "Ctx" .)}}
+        </div>
+        {{end}}
+    </div>
+    <div class="w-wrap w-footer-row">
+        {{template "region_blocks" (dict "Region" (region "footer_bottom") "Ctx" .)}}
+    </div>
+</footer>
+{{template "html_scripts" .}}
+<script src="{{ themeJS "workbench" }}" defer></script>
+{{template "html_end" .}}
+{{end}}

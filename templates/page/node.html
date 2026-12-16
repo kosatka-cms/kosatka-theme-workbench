@@ -1,0 +1,192 @@
+{{/* page_node - a content item's page (dynamic/page.html).
+       - A piece (the type the item_type setting names): w_piece below.
+       - Any other item: its fields as the engine lays them out, in a
+         column of text (its title and actions are in the page's head,
+         partials/page_head.html). */}}
+{{define "page_node"}}
+{{template "node_moderation_notice" .}}
+{{if renderBlock "w_is_piece" .}}
+{{template "w_piece" .}}
+{{else}}
+<article class="node w-node{{template "node_status_class" .}}">
+    <div class="w-text">
+        {{renderSuggestion "node_sections" .item.Node.Type .}}
+        {{template "node_footer" .}}
+    </div>
+</article>
+{{end}}
+{{end}}
+
+{{/* w_piece - a piece's page:
+       - its gallery (its first picture field but the drawings and the
+         finishes: a large photo, the others in a row under it to show in
+         its place; all open in the lightbox) and its texts under it;
+       - beside them the panel: the breadcrumb, the title, the article
+         number and the sizes, the price ("from" - the price_from field),
+         the badge (in stock, or how long it takes), the other sizes of its
+         series (the sizes_view attachment) with its own, its finishes (a
+         picture field: each picture named by its description - the one
+         picked goes into the order form's text), the buttons to the
+         order box and the note (other sizes, delivery);
+       - its dimensions - the drawings (the front, the side) at one scale
+         beside a person 175 cm tall, with the width, depth and height -
+         and its specifications (its other fields shown on the page, the
+         sizes first) side by side;
+       - the order box (the cta region, its blocks side by side) under the
+         title "Order: <the piece>";
+       - the engine's footer of the page: the content_inline region, the
+         attached Views (more of the series, what goes with it), comments.
+     On a phone its price and the button to order stay at the bottom. */}}
+{{define "w_piece"}}
+{{$ctx := .}}{{$v := .fieldValues}}{{$title := .item.Node.Title}}
+{{$pf := themeSetting "price_field"}}{{$wf := themeSetting "width_field"}}{{$df := themeSetting "depth_field"}}{{$hf := themeSetting "height_field"}}
+{{$sf := themeSetting "stock_field"}}{{$drf := themeSetting "drawing_field"}}{{$ff := themeSetting "finishes_field"}}
+{{$pdef := false}}{{$wdef := false}}{{$sdef := false}}{{$drdef := false}}{{$fdef := false}}{{$photos := false}}
+{{range .item.Fields}}
+{{if eq .MachineName $pf}}{{$pdef = .}}{{end}}
+{{if eq .MachineName $wf}}{{$wdef = .}}{{end}}
+{{if eq .MachineName $sf}}{{$sdef = .}}{{end}}
+{{if eq .MachineName $drf}}{{$drdef = .}}{{end}}
+{{if eq .MachineName $ff}}{{$fdef = .}}{{end}}
+{{if and (not $photos) (eq (print .FieldType) "image") (ne .MachineName $drf) (ne .MachineName $ff)}}{{$photos = .}}{{end}}
+{{end}}
+{{$stock := false}}{{if $sdef}}{{range $sdef.ListItems (index $v $sf)}}{{if not $stock}}{{$stock = .}}{{end}}{{end}}{{end}}
+{{$in := and $stock (eq $stock.Value (themeSetting "in_stock_value"))}}
+{{$price := index $v $pf}}{{$from := index $v (themeSetting "price_from_field")}}
+{{$w := index $v $wf}}{{$d := index $v $df}}{{$h := index $v $hf}}
+{{$code := index $v (themeSetting "code_field")}}{{$note := index $v (themeSetting "note_field")}}
+{{$dims := renderBlock "w_dims" (dict "W" $w "D" $d "H" $h)}}
+{{$money := renderBlock "w_money" (dict "Value" $price "Def" $pdef "From" $from)}}
+{{$pictures := false}}{{if $photos}}{{$pictures = index .imageFieldItems $photos.ID}}{{end}}
+{{$drawings := false}}{{if $drdef}}{{$drawings = index .imageFieldItems $drdef.ID}}{{end}}
+{{$finishes := false}}{{if $fdef}}{{$finishes = index .imageFieldItems $fdef.ID}}{{end}}
+{{$sizes := ""}}{{range .viewAttachments}}{{if eq .MachineName (themeSetting "sizes_view")}}{{$sizes = .HTML}}{{end}}{{end}}
+{{$order := and (not .servicePage) (regionHasBlocks "cta" .)}}
+{{/* The texts beside the gallery, the other fields in the table. Rendered
+     parts joined as text: output with rawHTML (each part is escaped by
+     its own template). */}}
+{{$secs := .displaySections.Without $pf (themeSetting "price_from_field") $wf $df $hf $sf (themeSetting "lead_field") (themeSetting "note_field") $drf $ff}}
+{{$texts := ""}}{{$facts := ""}}{{$more := ""}}
+{{range $i, $sec := $secs}}
+{{if $sec.Body}}{{$texts = print $texts (renderBlock "w_text" (dict "Ctx" $ctx "Field" $sec.Body))}}
+{{else if or $sec.Formatted $sec.Components}}{{$more = print $more (renderBlock "node_sections" (dict "Ctx" $ctx "Sections" (slice $secs $i (add $i 1)) "Component" true))}}
+{{else if not $sec.Image}}{{$facts = print $facts (renderBlock "node_sections" (dict "Ctx" $ctx "Sections" (slice $secs $i (add $i 1)) "Component" true))}}{{end}}
+{{end}}
+<article class="node w-piece{{template "node_status_class" .}}">
+    <div class="w-wrap w-piece-top">
+        <div class="w-piece-gallery">
+            {{if $pictures}}
+            <div class="w-gallery" data-lightbox{{if gt (len $pictures) 1}} data-gallery{{end}}>
+                {{range $i, $p := $pictures}}
+                <figure class="w-gallery-picture{{if not $i}} is-shown{{end}}">
+                    <a href="{{.Lightbox.Src}}" class="content-image-link" data-pswp-width="{{.Lightbox.Width}}" data-pswp-height="{{.Lightbox.Height}}"{{with photoSwipeCaption .Alt ""}} data-pswp-caption-html="{{.}}"{{end}}>{{if $i}}{{img .Picture (or .Alt $title)}}{{else}}{{img .Picture (or .Alt $title) "loading" "eager" "fetchpriority" "high"}}{{end}}</a>
+                </figure>
+                {{end}}
+                {{if gt (len $pictures) 1}}
+                <div class="w-gallery-thumbs">
+                    {{range $i, $p := $pictures}}<button type="button" class="w-gallery-thumb" aria-pressed="{{if $i}}false{{else}}true{{end}}" aria-label="{{t "Picture @n of @count" "@n" (add $i 1) "@count" (len $pictures)}}">{{img .Picture ""}}</button>{{end}}
+                </div>
+                {{end}}
+            </div>
+            {{end}}
+        </div>
+        <div class="w-piece-panel">
+            {{template "breadcrumb" .}}
+            {{template "node_actions" .}}
+            <h1 class="w-title w-piece-title">{{$title}}</h1>
+            {{if or $code $dims}}<p class="w-piece-code">{{with $code}}{{t "Art. @code" "@code" .}}{{if $dims}} · {{end}}{{end}}{{$dims}}</p>{{end}}
+            {{if $price}}<p class="w-piece-price"><b>{{$money}}</b>{{if $from}} <span>{{t "depends on the size and finish"}}</span>{{end}}</p>{{end}}
+            {{$badge := renderBlock "w_badge" (dict "In" $in "Label" (and $stock $stock.Label) "Lead" (index $v (themeSetting "lead_field")))}}
+            {{with $badge}}<p class="w-piece-stock">{{.}}</p>{{end}}
+            {{if and $sizes $w}}
+            <div class="w-piece-sizes">
+                <p class="w-label">{{if $wdef}}{{$wdef.Label}}{{else}}{{t "Width"}}{{end}}</p>
+                <div class="w-sizes" data-sizes>{{$sizes}}<a class="w-size" href="{{.item.Node.URL}}" aria-current="page" data-width="{{$w}}">{{formatNumber $w -1}}</a></div>
+            </div>
+            {{end}}
+            {{if $finishes}}
+            <fieldset class="w-finishes" data-finishes data-line="{{$fdef.Label}}: ">
+                <legend class="w-label">{{$fdef.Label}}{{with index $finishes 0}}{{with .Alt}}: <span class="w-finish-name">{{.}}</span>{{end}}{{end}}</legend>
+                <div class="w-finish-list">
+                    {{range $i, $p := $finishes}}
+                    <label class="w-finish"><input type="radio" name="w-finish" value="{{.Alt}}"{{if not $i}} checked{{end}}>{{img .Picture ""}}<span>{{.Alt}}</span></label>
+                    {{end}}
+                </div>
+            </fieldset>
+            {{end}}
+            {{if $order}}
+            <p class="w-piece-actions">
+                <a class="w-button" href="#w-cta">{{t "Order"}}</a>
+                <a class="w-button-line" href="#w-cta">{{t "Ask a question"}}</a>
+            </p>
+            {{end}}
+            {{with $note}}<p class="w-piece-note">{{.}}</p>{{end}}
+        </div>
+        {{if $texts}}<div class="w-piece-texts">{{rawHTML $texts}}</div>{{end}}
+    </div>
+
+    {{$drawn := and $drawings $h}}
+    {{if or $drawn $facts $dims}}
+    <section class="w-wrap w-section w-piece-figures{{if not $drawn}} w-piece-figures-one{{end}}">
+        {{if $drawn}}
+        <div class="w-piece-drawings">
+            <h2 class="w-section-title">{{t "Dimensions"}}</h2>
+            <p class="w-soft">{{t "From the front and the side, at one scale with a person 175 cm tall. In centimetres."}}</p>
+            <div class="w-drawings-scroll">
+                <div class="w-drawings">
+                    <span class="w-person" role="img" aria-label="{{t "A person 175 cm tall, for scale"}}"><span class="w-dim-label w-dim-under" aria-hidden="true">175</span></span>
+                    {{range $i, $p := $drawings}}{{if lt $i 2}}
+                    <span class="w-drawing" style="--w-h: {{$h}}">
+                        {{$alt := (t "@title, front view" "@title" $title)}}{{if $i}}{{$alt = (t "@title, side view" "@title" $title)}}{{end}}
+                        {{img .Picture (or .Alt $alt)}}
+                        {{$x := $w}}{{if $i}}{{$x = $d}}{{end}}
+                        {{with $x}}<span class="w-dim-x" aria-hidden="true"></span><span class="w-dim-label w-dim-under">{{formatNumber . -1}}</span>{{end}}
+                        {{if not $i}}<span class="w-dim-y" aria-hidden="true"></span><span class="w-dim-label w-dim-right">{{formatNumber $h -1}}</span>{{end}}
+                    </span>
+                    {{end}}{{end}}
+                </div>
+            </div>
+        </div>
+        {{end}}
+        {{if or $facts $dims}}
+        <div class="w-piece-facts">
+            <h2 class="w-section-title">{{t "Specifications"}}</h2>
+            <div class="w-spec">
+                {{with $dims}}<p><span class="field-list">{{t "Dimensions"}}:</span> {{.}}</p>{{end}}
+                {{rawHTML $facts}}
+            </div>
+        </div>
+        {{end}}
+    </section>
+    {{end}}
+    {{with $more}}<section class="w-wrap w-section">{{rawHTML .}}</section>{{end}}
+
+    {{if $order}}
+    <section class="w-wrap w-section w-order" id="w-cta">
+        <div class="w-order-box w-cta-blocks">
+            <h2 class="w-section-title w-order-title">{{t "Order: @title" "@title" $title}}</h2>
+            {{template "region_blocks" (dict "Region" (region "cta") "Ctx" .)}}
+        </div>
+    </section>
+    {{end}}
+
+    <div class="w-wrap">{{template "node_module_links" .}}</div>
+    <div class="w-piece-footer">{{template "node_footer" .}}</div>
+
+    {{if and $price $order}}
+    <div class="w-piece-bar">
+        <span><b>{{$money}}</b>{{with index $v (themeSetting "lead_field")}}<small>{{.}}</small>{{end}}</span>
+        <a class="w-button" href="#w-cta">{{t "Order"}}</a>
+    </div>
+    {{end}}
+</article>
+{{end}}
+
+{{/* w_text - a text field's value under its label (dict "Ctx" "Field"),
+     as the engine shows it. */}}
+{{define "w_text"}}
+<section class="w-piece-text">
+    {{if .Field.ShowLabel}}<h2 class="w-section-title">{{.Field.Label}}</h2>{{end}}
+    <div class="node-content">{{template "node_body_value" (dict "Field" .Field "Value" (index .Ctx.item.Values .Field.ID) "Format" (index .Ctx.item.TextFormats .Field.ID))}}</div>
+</section>
+{{end}}

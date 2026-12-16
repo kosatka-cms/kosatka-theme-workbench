@@ -1,0 +1,14 @@
+{{/* view_cards - a View's list as cards (the display's Theme template:
+     cards): the photo with the badge on it, the name, the sizes, the wood
+     and the price (w_card, partials/workbench.html), three or four in a
+     row by the width there is, two on a phone; the pager under them. A
+     View's page with filters that finds nothing says what to do then
+     (w_nothing_found, dynamic/list.html). */}}
+{{define "view_cards"}}
+{{if .items}}
+{{template "w_cards" .items}}
+{{if .showPagination}}{{template "pagination.html" .}}{{end}}
+{{else}}
+<p class="no-content">{{t "No content yet."}}</p>
+{{end}}
+{{end}}

@@ -1,0 +1,45 @@
+{{/* The workbench header: the engine's document start (html_start), then
+     a wood shaving and the site's name (its logo when it has one), the
+     header region (the main menu), the header_actions region (a phone
+     number), the "Order to your size" button (the order_path setting),
+     the account: a guest's links (the "guest_links" setting), a
+     signed-in user's menu (the engine's user_menu block). On a phone the
+     menu, the actions and the account are behind the Menu button
+     (workbench.js), under the header; without the script they follow one
+     another. The engine's markup classes are kept (site-header,
+     site-account) so base.css and app.js work as in the engine's look. */}}
+{{define "header"}}
+{{template "html_start" .}}
+
+<header class="site-header w-header" role="banner">
+    <div class="w-wrap w-header-inner">
+        <a class="site-branding w-branding" href="{{localURL "/"}}" rel="home">
+            {{if .siteLogoURI}}<img class="w-logo" src="{{.siteLogoURI}}" alt="{{.siteName}}">{{else}}{{template "w_mark" "w-brand-mark"}}<span class="site-name w-name">{{.siteName}}</span>{{end}}
+        </a>
+        <button type="button" class="w-menu-toggle" aria-expanded="false" aria-controls="w-menu" hidden>{{t "Menu"}}</button>
+        <div class="w-menu" id="w-menu">
+            {{if regionHasBlocks "header" .}}
+            <div class="site-header-region">
+                {{template "region_blocks" (dict "Region" (region "header") "Ctx" .)}}
+            </div>
+            {{end}}
+            {{if regionHasBlocks "header_actions" .}}
+            <div class="w-header-actions">
+                {{template "region_blocks" (dict "Region" (region "header_actions") "Ctx" .)}}
+            </div>
+            {{end}}
+            {{with themeSetting "order_path"}}<a class="w-button w-header-order" href="{{if eq (printf "%.1s" .) "/"}}{{localURL .}}{{else}}{{.}}{{end}}">{{t "Order to your size"}}</a>{{end}}
+            {{if .user}}
+            <nav class="site-account" aria-label="{{t "User menu"}}">
+                {{template "block_user_menu" .}}
+            </nav>
+            {{else if themeSetting "guest_links"}}
+            <nav class="site-account" aria-label="{{t "User menu"}}">
+                <a href="/login">{{t "Log in"}}</a>
+                {{if registrationOpen}}<a href="/user/register">{{t "Registration"}}</a>{{end}}
+            </nav>
+            {{end}}
+        </div>
+    </div>
+</header>
+{{end}}

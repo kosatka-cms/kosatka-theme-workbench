@@ -1,0 +1,450 @@
+{{/* The workbench theme's copy of the engine's dynamic/list.html (a View's
+     page, its blocks' list): the same but for
+       - the page's content: with filters, they are a column beside the
+         list (on a phone behind the Filters button, workbench.js), the
+         list under a line with the number of items found and the
+         visitors' choice of sort (tied to the filters' form);
+       - the filters' form (view_exposed_filters): each filter under its
+         name; the options of the filters the button_filters setting
+         names as buttons (a wood's swatch in them), the others as ticks,
+         each with its count; boxes to type in under their names
+         ("Width, cm: from" and "Width, cm: to" are put together under
+         "Width, cm" by workbench.js); the Apply button (on a phone, with
+         the script, "Show 12 items": the number the values chosen find -
+         its data-found, the form asked for anew as they change) and, with
+         one of them chosen, a link to clear them;
+       - a list with filters that finds nothing (w_nothing_found): what
+         to do then. The names the engine's script looks for are kept
+         (data-found-filters, data-follows, .view-filter-count,
+         .view-filter-range, is-empty);
+       - the header text and the total: on a View's page its head shows
+         them (partials/page_head.html, the line above the list).
+     Keep it in step with the engine's file when the engine changes. */}}
+{{template "layout.html" .}}
+
+{{define "title"}}<h1 class="article-title">{{.title}}</h1>{{end}}
+
+{{/* breadcrumb - before the h1 (layout.html renders it first); the
+     trail comes from BreadcrumbService. */}}
+{{define "breadcrumb"}}{{template "breadcrumbs_nav" .}}{{end}}
+
+{{/* A field's value in a row: the dynamic_list_field_value defines of
+     fields/view_value.html, shared with dynamic/term_list.html. */}}
+
+{{/* view_list_body - the items list and pager, split out so AJAX
+     pagination (entity.ViewDisplayDef.PaginationAjax) can re-render it alone:
+     ViewPageFallback returns RenderNamed("view_list_body", ...) as JSON
+     {"html": "..."}, which app.js's initViewPagination swaps into
+     #view-list-container. */}}
+{{define "view_list_body"}}
+{{/* headerText - rich text before the list
+     (entity.ViewDisplayDef.HeaderText), shown whenever set. Uses "html",
+     not "processContent", which would wrap every <img> in a lightbox
+     link; the markup is already sanitized (SanitizeAdmin). */}}
+{{if and .headerText (not .viewURLPath)}}<div class="view-text view-header-text">{{.headerText | rawHTML}}</div>{{end}}
+{{/* showTotal (entity.ViewDisplayDef.ShowTotal) - the number of items
+     found, on every page of them. */}}
+{{if and .showTotal (not .exposedFilters)}}<p class="view-total">{{t "Found: @total" "@total" .total}}</p>{{end}}
+{{/* themeListHTML - the list rendered by the View's theme template
+     (ViewDisplayDef.ThemeTemplate, views/<name>.html, with its own
+     pager) instead of the field grid below. */}}
+{{if .themeListHTML}}
+{{.themeListHTML}}
+{{else}}
+{{/* No fields configured yet (a new display): the query still runs,
+     but there is nothing to render per item, so show a placeholder instead
+     of empty cards and a pager over nothing. */}}
+{{if and $.isViewList (not .listFieldsHead)}}
+<p class="text-muted">{{t "Add at least one field to see content in the list."}}</p>
+{{else}}
+{{/* overflowAfter (entity.ViewDisplayDef.OverflowAfter): when set and
+     exceeded, only the first items use displayStyle ($primaryItems); the
+     rest render as a compact list ($overflowItems, below). sliceHead/
+     sliceTail rather than the builtin "slice" - see their FuncMap doc
+     comment (template_funcs.go). */}}
+{{$primaryItems := .items}}
+{{$overflowItems := sliceTail .items 0}}
+{{if and .overflowAfter (gt (len .items) .overflowAfter)}}
+{{$primaryItems = sliceHead .items .overflowAfter}}
+{{$overflowItems = sliceTail .items .overflowAfter}}
+{{end}}
+{{if eq .displayStyle "table"}}
+<div class="table-responsive view-table-wrap">
+    <table class="table table-striped table-hover view-table">
+        <thead>
+            <tr>
+                {{if not $.isViewList}}<th>{{t "Content item"}}</th>{{end}}
+                {{range .listFieldsHead}}{{if not .ExcludeFromDisplay}}<th>{{.Label}}</th>{{end}}{{end}}
+            </tr>
+        </thead>
+        <tbody>
+            {{range $g := viewGroups $primaryItems $.groupByField $.groupDateFormat}}
+            {{if $.groupByField}}<tr class="view-group-heading"><th colspan="99">{{$g.Heading}}</th></tr>{{end}}
+            {{range $g.Items}}
+            {{$item := .}}
+            {{$tokens := newFieldTokenMap}}{{template "dynamic_list_row_tokens" (dict "Item" $item "Tokens" $tokens)}}
+            <tr>
+                {{if not $.isViewList}}<td><a href="{{.Node.URL}}">{{.Node.Title}}</a></td>{{end}}
+                {{range .Fields}}
+                {{if not .ExcludeFromDisplay}}
+                {{$value := index $item.Values .ID}}
+                {{/* Fallback-image fields (FieldInstanceDef.DefaultImageID) have no
+                     value in $item.Values but a URL in
+                     $item.ImageFieldURLs - don't gate on $value alone. */}}
+                {{$hasFallbackImage := and (eq (print .FieldType) "image") (index $item.ImageFieldURLs .ID)}}
+                <td{{with index .Config "css_class"}} class="{{.}}"{{end}}>{{if or $value $hasFallbackImage}}{{template "dynamic_list_field_value" (dict "Field" . "Value" $value "Item" $item "Tokens" $tokens)}}{{end}}</td>
+                {{end}}
+                {{end}}
+            </tr>
+            {{end}}
+            {{else}}
+            <tr><td colspan="99">{{t "No content yet."}}</td></tr>
+            {{end}}
+        </tbody>
+    </table>
+</div>
+{{else if eq .displayStyle "list"}}
+{{/* List style - same per-field rendering as the grid, without the
+     card wrapper and title highlighting (see
+     entity.ViewDisplayDef.DisplayStyle). */}}
+<div class="item-list">
+    {{range $g := viewGroups $primaryItems $.groupByField $.groupDateFormat}}
+    {{if $.groupByField}}<h3 class="view-group-heading">{{$g.Heading}}</h3>{{end}}
+    {{range $g.Items}}
+    {{$item := .}}
+    {{$tokens := newFieldTokenMap}}{{template "dynamic_list_row_tokens" (dict "Item" $item "Tokens" $tokens)}}
+    {{/* view-list-item-sticky - "at the top of lists" (Node.Sticky): a
+         theme may make it lead the list. */}}
+    <div class="view-list-item{{if .Node.Sticky}} view-list-item-sticky{{end}}">
+        {{if $.rowTemplate}}
+        {{renderRowTemplate $.rowTemplate ($item.Node.URL) $tokens}}
+        {{else}}
+        {{if not $.isViewList}}<a href="{{.Node.URL}}" class="item-link">{{.Node.Title}}</a>{{end}}
+        {{range .Fields}}
+        {{if not .ExcludeFromDisplay}}
+        {{$value := index $item.Values .ID}}
+        {{$hasFallbackImage := and (eq (print .FieldType) "image") (index $item.ImageFieldURLs .ID)}}
+        {{if or $value $hasFallbackImage}}
+        <div class="item-field item-field-{{fieldTypeClass .FieldType}} item-field-name-{{.MachineName}}{{with index .Config "css_class"}} {{.}}{{end}}">
+            {{if .ShowLabelInList}}<span class="item-field-label">{{.Label}}:</span>{{end}}
+            {{template "dynamic_list_field_value" (dict "Field" . "Value" $value "Item" $item "Tokens" $tokens)}}
+        </div>
+        {{end}}
+        {{end}}
+        {{end}}
+        {{end}}
+    </div>
+    {{end}}
+    {{else}}
+    <p>{{t "No content yet."}}</p>
+    {{end}}
+</div>
+{{else if eq .displayStyle "carousel"}}
+{{template "view_carousel" (dict "Ctx" $ "Items" $primaryItems)}}
+{{else}}
+{{/* list-grid-fields - distinguishes the generic field-card grid
+     (.list-grid-item + .item-field-* boxes, any field combination) from
+     plain .list-grid; base.css lays it out and collapses it responsively.
+     --list-grid-columns carries GridColumns as a custom property so media
+     queries can override it (an inline grid-template-columns couldn't be). */}}
+{{/* With grouping each group is its own grid under its heading, so the
+     grid opens at the first row and at every new group instead. */}}
+    {{range $g := viewGroups $primaryItems $.groupByField $.groupDateFormat}}
+    {{if $.groupByField}}<h3 class="view-group-heading">{{$g.Heading}}</h3>{{end}}
+    <div class="list-grid list-grid-fields" {{if $.gridColumns}}style="--list-grid-columns: {{$.gridColumns}};"{{end}}>
+    {{range $g.Items}}
+    {{$item := .}}
+    <div class="list-grid-item{{if $item.Node.Sticky}} list-grid-item-sticky{{end}}">
+        {{/* item-field-title - the card's title: the built-in title when
+             the View shows it, else the first non-image field with a
+             value, whatever its type (Views doesn't guarantee a text
+             field). */}}
+        {{$hasTitle := false}}
+        {{range .Fields}}{{if and (lt .ID 0) (eq .MachineName "title") (not .ExcludeFromDisplay)}}{{$hasTitle = true}}{{end}}{{end}}
+        {{$titleAssigned := false}}
+        {{$tokens := newFieldTokenMap}}{{template "dynamic_list_row_tokens" (dict "Item" $item "Tokens" $tokens)}}
+        {{if $.rowTemplate}}
+        {{renderRowTemplate $.rowTemplate ($item.Node.URL) $tokens}}
+        {{else}}
+        {{range .Fields}}
+        {{if not .ExcludeFromDisplay}}
+        {{$value := index $item.Values .ID}}
+        {{/* Same fallback-image gate as the table row above. */}}
+        {{$hasFallbackImage := and (eq (print .FieldType) "image") (index $item.ImageFieldURLs .ID)}}
+        {{if or $value $hasFallbackImage}}
+        {{$isTitle := false}}
+        {{if $hasTitle}}
+        {{$isTitle = and (lt .ID 0) (eq .MachineName "title")}}
+        {{else if and (not $titleAssigned) (ne (print .FieldType) "image")}}
+        {{$isTitle = true}}
+        {{$titleAssigned = true}}
+        {{end}}
+        <div class="item-field item-field-{{fieldTypeClass .FieldType}} item-field-name-{{.MachineName}}{{if $isTitle}} item-field-title{{end}}{{with index .Config "css_class"}} {{.}}{{end}}">
+            {{if .ShowLabelInList}}<span class="item-field-label">{{.Label}}:</span>{{end}}
+            {{template "dynamic_list_field_value" (dict "Field" . "Value" $value "Item" $item "Tokens" $tokens)}}
+        </div>
+        {{end}}
+        {{end}}
+        {{end}}
+        {{end}}
+    </div>
+    {{end}}
+</div>
+    {{else}}
+    <p>{{t "No content yet."}}</p>
+    {{end}}
+{{end}}
+{{/* Overflow list (entity.ViewDisplayDef.OverflowAfter) - items past
+     overflowAfter as a compact list, rendered like the "list" style minus
+     fields marked HideInOverflow ("hide_in_overflow"), typically images or
+     badges. */}}
+{{if $overflowItems}}
+{{/* overflowHeaderText (entity.ViewDisplayDef.OverflowHeaderText) - a
+     plain-text label, shown only when the overflow list is non-empty. */}}
+{{if .overflowHeaderText}}<h3 class="view-overflow-header-text">{{.overflowHeaderText}}</h3>{{end}}
+<ul class="view-overflow-list">
+    {{range $overflowItems}}
+    {{$item := .}}
+    {{$tokens := newFieldTokenMap}}{{template "dynamic_list_row_tokens" (dict "Item" $item "Tokens" $tokens)}}
+    <li class="view-overflow-item">
+        {{if not $.isViewList}}<a href="{{.Node.URL}}" class="item-link">{{.Node.Title}}</a>{{end}}
+        {{range .Fields}}
+        {{if and (not .ExcludeFromDisplay) (not (index .Config "hide_in_overflow"))}}
+        {{$value := index $item.Values .ID}}
+        {{$hasFallbackImage := and (eq (print .FieldType) "image") (index $item.ImageFieldURLs .ID)}}
+        {{if or $value $hasFallbackImage}}
+        <span class="item-field item-field-{{fieldTypeClass .FieldType}} item-field-name-{{.MachineName}}{{with index .Config "css_class"}} {{.}}{{end}}">
+            {{if .ShowLabelInList}}<span class="item-field-label">{{.Label}}:</span>{{end}}
+            {{template "dynamic_list_field_value" (dict "Field" . "Value" $value "Item" $item "Tokens" $tokens)}}
+        </span>
+        {{end}}
+        {{end}}
+        {{end}}
+    </li>
+    {{end}}
+</ul>
+{{end}}
+
+{{end}}
+{{/* footerText - like headerText: shown whenever set, after the list and
+     before the pager. */}}
+{{if .footerText}}<div class="view-text view-footer-text">{{.footerText | rawHTML}}</div>{{end}}
+{{/* Hidden with the no-fields placeholder above - nothing to page through. */}}
+{{if and .showPagination (or (not $.isViewList) .listFieldsHead)}}{{template "pagination.html" .}}{{end}}
+{{end}}
+{{end}}
+
+{{/* view_exposed_filters - the filters' form (see the engine's
+     dynamic/list.html for what the engine's script needs of it): a GET
+     form, id w-filters - the sort in the list's head belongs to it by its
+     form attribute. Rendered alone for ?_filters=1. */}}
+{{define "view_exposed_filters"}}
+{{if .exposedFilters}}
+{{$follows := false}}{{range .exposedFilters}}{{if .Follows}}{{$follows = true}}{{end}}{{end}}
+{{$pills := themeSetting "button_filters"}}
+{{$path := localURL (print "/" $.viewURLPath)}}
+<form method="get" id="w-filters" class="view-exposed-filters w-filters" action="{{$path}}" aria-label="{{t "Filters"}}"{{if $follows}} data-found-filters="{{$path}}"{{end}}>
+    {{range .exposedFilters}}
+    {{if eq .Kind "checkboxes"}}
+    {{$f := .}}
+    <fieldset class="w-filter {{if hasToken $pills .Param}}w-filter-pills{{else}}w-filter-ticks{{end}}"{{if .Follows}} data-follows="{{.Param}}"{{end}}{{if .FoundOnly}} data-found-only="{{.Param}}"{{if not .Options}} hidden{{end}}{{end}}>
+        <legend class="w-filter-label">{{.Label}}</legend>
+        {{range $i, $o := .Options}}
+        <label class="w-option{{if $o.Empty}} is-empty{{end}}"><input type="checkbox" name="{{$f.Param}}" value="{{$o.Value}}"{{if index $f.Checked $o.Value}} checked{{end}}{{if $o.NotFound}} data-not-found{{end}}>{{img $o.Image "" "class" "view-filter-image"}}<span class="w-option-label">{{$o.Label}}</span>{{if $f.Counts}}<span class="view-filter-count">{{$o.Count}}</span>{{end}}</label>
+        {{end}}
+    </fieldset>
+    {{else if eq .Kind "select"}}
+    <div class="w-filter"{{if .Follows}} data-follows="{{.Param}}"{{end}}{{if .FoundOnly}} data-found-only="{{.Param}}"{{end}}>
+        <label for="ef-{{.Param}}" class="w-filter-label">{{.Label}}</label>
+        <select name="{{.Param}}" id="ef-{{.Param}}" class="w-select">
+            <option value="">{{t "All"}}</option>
+            {{$current := .Value}}{{$counts := .Counts}}
+            {{range .Options}}
+            <option value="{{.Value}}" {{if eq .Value $current}}selected{{end}}{{if .NotFound}} data-not-found{{end}}{{if .Empty}} class="is-empty"{{end}}>{{.Label}}{{if $counts}} ({{.Count}}){{end}}</option>
+            {{end}}
+        </select>
+    </div>
+    {{else if eq .Kind "text"}}
+    <div class="w-filter w-filter-text" data-label="{{.Label}}"{{if .Follows}} data-follows="{{.Param}}"{{end}}>
+        <label for="ef-{{.Param}}" class="w-filter-label">{{.Label}}</label>{{if .Follows}}{{with .Range}} <span class="view-filter-range">{{t "@min - @max" "@min" (formatNumber .Min -1) "@max" (formatNumber .Max -1)}}</span>{{end}}{{end}}
+        <input type="{{if .InputType}}{{.InputType}}{{else}}text{{end}}" name="{{.Param}}" id="ef-{{.Param}}" class="w-input" value="{{.Value}}" autocomplete="off"{{if eq .InputType "number"}} inputmode="numeric"{{end}}>
+    </div>
+    {{end}}
+    {{end}}
+    <div class="w-filters-actions">
+        <button type="submit" class="w-button w-filters-show"{{if ne (print .total) "<nil>"}} data-found="{{plural .total "Show @count item" "Show @count items"}}"{{end}}>{{t "Apply"}}</button>
+        {{if renderBlock "w_filters_chosen" .exposedFilters}}<a href="{{$path}}" class="w-reset">{{t "Clear the filters"}}</a>{{end}}
+    </div>
+</form>
+{{end}}
+{{end}}
+
+{{/* w_filters_chosen - "1" (or more) when a list's filters (its
+     exposedFilters) have a value chosen, the sort aside; else nothing.
+     Here, not in the partials: the filters' form alone (?_filters=1) is
+     rendered with this file only. */}}
+{{define "w_filters_chosen"}}{{range .}}{{if and (ne .Kind "sort") .Value}}1{{end}}{{end}}{{end}}
+
+{{/* w_nothing_found - a list with filters that finds nothing: with a
+     filter chosen - to clear one of them, the whole list; then the button
+     to order a piece to one's size (the order_path setting). */}}
+{{define "w_nothing_found"}}
+{{$chosen := renderBlock "w_filters_chosen" .exposedFilters}}
+<div class="w-empty">
+    {{if $chosen}}
+    <p class="w-empty-title">{{t "Nothing here fits"}}</p>
+    <p>{{t "Clear one of the filters, or order a piece to your size: we'll make it as wide as you need and of the wood you want."}}</p>
+    {{else}}
+    <p class="w-empty-title">{{t "No content yet."}}</p>
+    {{end}}
+    {{$order := themeSetting "order_path"}}
+    {{if or $chosen $order}}
+    <p class="w-empty-actions">
+        {{if $chosen}}<a class="w-button" href="{{localURL (print "/" .viewURLPath)}}">{{t "Show all"}}</a>{{end}}
+        {{with $order}}<a class="w-button-line" href="{{if eq (printf "%.1s" .) "/"}}{{localURL .}}{{else}}{{.}}{{end}}">{{t "Order to your size"}}</a>{{end}}
+    </p>
+    {{end}}
+</div>
+{{end}}
+
+{{/* view_glossary - letter index bar (entity.ViewDisplayDef.ShowGlossary): the
+     letter is the link, "(count)" is plain text, " | "-separated. Outside
+     #view-list-container so AJAX swaps don't wipe it; app.js's
+     initViewGlossary updates the .active class. */}}
+{{define "view_glossary"}}
+{{if .showGlossary}}
+<div id="view-glossary" class="view-glossary"{{if .paginationAjax}} data-ajax-pagination="1"{{end}}>
+    {{range $index, $item := .glossaryItems}}{{if $index}} | {{end}}<a href="{{localURL $item.URL}}" class="glossary-letter{{if eq $item.Letter $.activeLetter}} active{{end}}" data-letter="{{$item.Letter}}">{{$item.Letter}}</a> ({{$item.Count}}){{end}}
+</div>
+{{end}}
+{{end}}
+
+{{define "content"}}
+
+{{/* customCSS - ViewDisplayDef.CustomCSS, admin-authored CSS embedded
+     verbatim. Outside #view-list-container so AJAX pagination doesn't
+     duplicate or drop it. safeCSS, not "html": html/template escapes
+     <style> content even for template.HTML; template.CSS bypasses that. */}}
+{{if .customCSS}}<style>{{.customCSS | safeCSS}}</style>{{end}}
+
+{{/* Staff-only draft preview: set only when ViewPageFallback let a
+     disabled view through (BaseController.IsViewVisible); visitors get a
+     404. .moderation-notice: css/components.css. */}}
+{{if .viewUnpublished}}
+<div class="moderation-notice is-unpublished">
+    <strong>⚠ {{t "Page is not published"}}</strong> - {{t "visible only to administrators and moderators for preview."}}
+</div>
+{{end}}
+
+{{/* With filters (a View's page): the filters beside the list, its
+     head - the number found and the sort. */}}
+{{if and .exposedFilters (not .isViewBlock)}}
+{{$sort := false}}{{range .exposedFilters}}{{if eq .Kind "sort"}}{{$sort = .}}{{end}}{{end}}
+<div class="w-catalogue">
+    <div class="w-catalogue-filters">
+        <button type="button" class="w-button-line w-filters-toggle" aria-expanded="false" aria-controls="w-filters" hidden>{{t "Filters"}}</button>
+        {{template "view_exposed_filters" .}}
+    </div>
+    <div class="w-catalogue-list">
+        <div class="w-list-head">
+            <p class="w-found" aria-live="polite">{{plural .total "@count item found" "@count items found"}}</p>
+            {{with $sort}}
+            <label class="w-sort"><span>{{.Label}}</span>
+                <select name="{{.Param}}" form="w-filters" class="w-select">
+                    {{range .Options}}<option value="{{.Value}}"{{if eq .Value $sort.Value}} selected{{end}}>{{.Label}}</option>{{end}}
+                </select>
+            </label>
+            {{end}}
+        </div>
+        {{template "view_glossary" .}}
+        <div id="view-list-container"{{if .paginationAjax}} data-ajax-pagination="1"{{end}}>
+        {{if .total}}{{template "view_list_body" .}}{{else}}{{template "w_nothing_found" .}}{{end}}
+        </div>
+    </div>
+</div>
+{{else}}
+{{template "view_exposed_filters" .}}
+{{template "view_glossary" .}}
+
+{{/* #view-list-container - see view_list_body above.
+     data-ajax-pagination is set only by ViewPageFallback (app.js's
+     initViewPagination no-ops without it).
+     isViewBlock+viewID (CacheService.renderContentViewBlock) gives each
+     View block its own id: several blocks and a page View can render on
+     one page, and a shared id would leak one View's CustomCSS into
+     another. */}}
+<div id="{{if .isViewBlock}}view-list-container-block-{{.viewID}}{{else}}view-list-container{{end}}"{{if .paginationAjax}} data-ajax-pagination="1"{{end}}>
+{{template "view_list_body" .}}
+</div>
+{{end}}
+
+{{end}}
+
+{{/* view_carousel - a View's carousel display (dynamic/list.html, and the
+     admin Views preview): .Ctx - the list's template data (carousel
+     settings, rowTemplate, carouselLinkURLs), .Items - the items. */}}
+{{define "view_carousel"}}
+{{$ctx := .Ctx}}
+{{/* Carousel - same per-field rendering as list/grid, one .swiper-slide
+     per item. Swiper is initialized from the container's data attributes
+     (web/static/js/app.js's initViewCarousels; see
+     entity.ViewDisplayDef.CarouselSlidesPerView). */}}
+<div class="view-carousel swiper"
+     data-view-carousel="1"
+     data-slides-per-view="{{if $ctx.carouselSlidesPerView}}{{$ctx.carouselSlidesPerView}}{{else}}1{{end}}"
+     data-autoplay="{{if $ctx.carouselAutoplay}}1{{else}}0{{end}}"
+     data-loop="{{if $ctx.carouselLoop}}1{{else}}0{{end}}"
+     data-show-navigation="{{if $ctx.carouselShowNavigation}}1{{else}}0{{end}}"
+     data-show-pagination="{{if $ctx.carouselShowPagination}}1{{else}}0{{end}}"
+     data-effect="{{if eq $ctx.carouselEffect "fade"}}fade{{else}}slide{{end}}">
+    <div class="swiper-wrapper">
+        {{range .Items}}
+        {{$item := .}}
+        {{/* InLink - the slide is one link around its fields, unless a row
+             template lays it out (below). */}}
+        {{$tokens := newFieldTokenMap}}{{template "dynamic_list_row_tokens" (dict "Item" $item "Tokens" $tokens "InLink" (not $ctx.rowTemplate))}}
+        {{/* carouselLinkFieldStorageID
+             (entity.ViewDisplayDef.CarouselLinkFieldStorageID): when set and
+             non-empty for the item, the slide links to that text field's
+             value (e.g. an external URL); otherwise to the node. The whole
+             slide is always one <a> around all .Fields. */}}
+        {{$slideLinkURL := .Node.URL}}
+        {{if $ctx.carouselLinkFieldStorageID}}
+        {{$explicit := index $ctx.carouselLinkURLs $item.Node.ID}}
+        {{if $explicit}}{{$slideLinkURL = $explicit}}{{end}}
+        {{end}}
+        <div class="swiper-slide view-carousel-slide">
+            {{/* A custom row template sets its own links ({{url}}), so no
+                 slide-wide link (nested <a> is invalid). */}}
+            {{if $ctx.rowTemplate}}
+            {{renderRowTemplate $ctx.rowTemplate $slideLinkURL $tokens}}
+            {{else}}
+            <a href="{{$slideLinkURL}}" class="view-carousel-slide-link" aria-label="{{.Node.Title}}">
+            {{range .Fields}}
+            {{if not .ExcludeFromDisplay}}
+            {{$value := index $item.Values .ID}}
+            {{$hasFallbackImage := and (eq (print .FieldType) "image") (index $item.ImageFieldURLs .ID)}}
+            {{if or $value $hasFallbackImage}}
+            <div class="item-field item-field-{{fieldTypeClass .FieldType}} item-field-name-{{.MachineName}}{{with index .Config "css_class"}} {{.}}{{end}}">
+                {{if .ShowLabelInList}}<span class="item-field-label">{{.Label}}:</span>{{end}}
+                {{template "dynamic_list_field_value" (dict "Field" . "Value" $value "Item" $item "Tokens" $tokens "InLink" true)}}
+            </div>
+            {{end}}
+            {{end}}
+            {{end}}
+            </a>
+            {{end}}
+        </div>
+        {{else}}
+        <div class="swiper-slide"><p>{{t "No content yet."}}</p></div>
+        {{end}}
+    </div>
+    {{if $ctx.carouselShowNavigation}}
+    <div class="swiper-button-prev"></div>
+    <div class="swiper-button-next"></div>
+    {{end}}
+    {{if $ctx.carouselShowPagination}}
+    <div class="swiper-pagination"></div>
+    {{end}}
+</div>
+{{end}}

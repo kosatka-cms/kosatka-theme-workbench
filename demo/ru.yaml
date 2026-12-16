@@ -1,0 +1,954 @@
+# Демо-сайт темы "Верстак" (app install -language ru -demo-set
+# workbench): каталог мебельной мастерской "Стружка" - столы, стулья,
+# хранение, кровати и детская из массива, на заказ и в наличии, заказ
+# через форму. Всё здесь - обычные материалы, списки (Views) и блоки,
+# они правятся в админке. Мастерская и её изделия выдуманы; картинки -
+# темы (demo/images), при установке копируются в файлы сайта.
+site:
+  slogan: "Столы, стулья и шкафы из массива. Сделаем по вашим размерам"
+  front_page_view: new
+  main_menu: main
+  footer_menu: footer
+
+users:
+  - pokupatel_anna
+  - pokupatel_ilya
+
+image_styles:
+  - {name: workbench_card, label: "Изделие в списке", width: 640, height: 480, mode: fill, anchor: focal, hidpi: false}
+  - {name: workbench_photo, label: "Фото изделия", width: 1200, height: 900, mode: fill, anchor: focal, hidpi: false}
+  # The drawings keep their shape and their transparent ground.
+  - {name: workbench_drawing, label: "Чертёж", width: 1000, height: 1000, mode: fit, hidpi: false}
+  - {name: workbench_swatch, label: "Отделка", width: 120, height: 120, mode: fill, hidpi: false}
+
+vocabularies:
+  - name: sections
+    label: "Разделы"
+    path: sections
+    fields:
+      - {storage: field_picture, label: "Картинка", show_on_detail: true}
+    terms:
+      - name: "Столы"
+        fields: {field_picture: {file: images/photos/ladoga180.webp, alt: "Столы"}}
+      - name: "Стулья и табуреты"
+        fields: {field_picture: {file: images/photos/spindle.webp, alt: "Стулья и табуреты"}}
+      - name: "Хранение"
+        fields: {field_picture: {file: images/photos/chest3.webp, alt: "Хранение"}}
+      - name: "Кровати"
+        fields: {field_picture: {file: images/photos/bed160.webp, alt: "Кровати"}}
+      - name: "Детская"
+        fields: {field_picture: {file: images/photos/kidsset.webp, alt: "Детская"}}
+  - name: woods
+    label: "Породы дерева"
+    path: woods
+    fields:
+      - {storage: field_picture, label: "Картинка", show_on_detail: true}
+    terms:
+      - name: "Дуб"
+        description: "<p>Твёрдый, с заметным рисунком, темнеет со временем</p>"
+        fields: {field_picture: {file: images/woods/oak.webp, alt: "Дуб"}}
+      - name: "Ясень"
+        description: "<p>Светлый и упругий, рисунок крупнее, чем у дуба</p>"
+        fields: {field_picture: {file: images/woods/ash.webp, alt: "Ясень"}}
+      - name: "Орех"
+        description: "<p>Тёмный и тёплый, на нём не видно мелких следов</p>"
+        fields: {field_picture: {file: images/woods/walnut.webp, alt: "Орех"}}
+      - name: "Сосна"
+        description: "<p>Мягкая и лёгкая, самая доступная по цене</p>"
+        fields: {field_picture: {file: images/woods/pine.webp, alt: "Сосна"}}
+      - name: "Берёза"
+        description: "<p>Светлая, с ровным рисунком, хороша для детской</p>"
+        fields: {field_picture: {file: images/woods/birch.webp, alt: "Берёза"}}
+  - name: series
+    label: "Серии"
+    path: series
+    terms: ["Ладога", "Спица", "Опора"]
+
+field_storages:
+  - {name: field_photos, type: image, multiple: true}
+  - {name: field_price, type: number, config: {number_kind: integer, suffix: " ₽"}}
+  - {name: field_price_from, type: bool}
+  - {name: field_width, type: number, config: {number_kind: integer, ungrouped: true}}
+  - {name: field_depth, type: number, config: {number_kind: integer, ungrouped: true}}
+  - {name: field_height, type: number, config: {number_kind: integer, ungrouped: true}}
+  - {name: field_section, type: taxonomy, vocabulary: sections}
+  - {name: field_wood, type: taxonomy, vocabulary: woods}
+  - {name: field_series, type: taxonomy, vocabulary: series}
+  # In stock or made to order: the theme shows the first as a dark badge,
+  # the other as how long it takes (field_lead).
+  - name: field_stock
+    type: list
+    options:
+      - {value: in_stock, label: "В наличии"}
+      - {value: to_order, label: "Под заказ"}
+  - {name: field_lead, type: text}
+  - {name: field_code, type: text}
+  # The drawings, the front first: pictures cut to the outline, drawn
+  # at the piece's height beside a person (the line-up, the piece's page).
+  - {name: field_drawing, type: image, multiple: true}
+  # The finishes: each picture named by its description.
+  - {name: field_finishes, type: image, multiple: true}
+  - {name: field_note, type: text}
+  - {name: field_coating, type: text}
+  - {name: field_weight, type: number, config: {number_kind: integer, suffix: " кг"}}
+  - {name: field_warranty, type: text}
+  - name: field_goes_with
+    type: reference
+    target: [item]
+    multiple: true
+  - {name: field_picture, type: image}
+
+content_types:
+  - name: item
+    label: "Изделие"
+    description: "Предмет мебели: фото, размеры, дерево, цена, чертежи и отделки."
+    path: catalogue
+    comments: hidden
+    fields:
+      - {storage: field_photos, label: "Фото", show_on_detail: true, detail_image_style: workbench_photo, list_image_style: workbench_card, sort_order: 0, display_order: 0}
+      - {storage: field_price, label: "Цена", required: true, sort_order: 10, display_order: 1}
+      - {storage: field_price_from, label: "Цена от (зависит от размера и отделки)", sort_order: 20, display_order: 2}
+      - {storage: field_width, label: "Ширина, см", required: true, sort_order: 30, display_order: 3}
+      - {storage: field_depth, label: "Глубина, см", sort_order: 40, display_order: 4}
+      - {storage: field_height, label: "Высота, см", required: true, sort_order: 50, display_order: 5}
+      - {storage: field_stock, label: "Наличие", required: true, sort_order: 60, display_order: 6}
+      - {storage: field_lead, label: "Срок изготовления", sort_order: 70, display_order: 7}
+      - {storage: field_note, label: "Строка под кнопками", sort_order: 80, display_order: 8}
+      - {storage: field_body, label: "Об изделии", widget: textarea, text_formats: [basic_html, plain_text], show_on_detail: true, show_label: true, renders_in_body: true, sort_order: 90, display_order: 9}
+      - {storage: field_code, label: "Артикул", show_on_detail: true, show_label: true, sort_order: 100, display_order: 10}
+      - {storage: field_section, label: "Раздел", show_on_detail: true, show_label: true, sort_order: 110, display_order: 11}
+      - {storage: field_wood, label: "Дерево", show_on_detail: true, show_label: true, sort_order: 120, display_order: 12}
+      - {storage: field_coating, label: "Покрытие", show_on_detail: true, show_label: true, sort_order: 130, display_order: 13}
+      - {storage: field_weight, label: "Вес", show_on_detail: true, show_label: true, sort_order: 140, display_order: 14}
+      - {storage: field_series, label: "Серия", show_on_detail: true, show_label: true, sort_order: 150, display_order: 15}
+      - {storage: field_warranty, label: "Гарантия", show_on_detail: true, show_label: true, sort_order: 160, display_order: 16}
+      - {storage: field_drawing, label: "Чертежи", show_on_detail: true, detail_image_style: workbench_drawing, list_image_style: workbench_drawing, sort_order: 170, display_order: 17}
+      - {storage: field_finishes, label: "Отделка", show_on_detail: true, detail_image_style: workbench_swatch, sort_order: 180, display_order: 18}
+      - {storage: field_goes_with, label: "С этим берут", sort_order: 190, display_order: 19}
+
+nodes:
+  - key: ladoga180
+    type: item
+    title: "Стол Ладога 180"
+    ago: 3d
+    promote: true
+    views: 412
+    fields:
+      field_photos:
+        - {file: images/photos/ladoga180.webp, alt: "Стол Ладога 180"}
+        - {file: images/photos/ladoga180-front.webp, alt: "Стол Ладога 180"}
+        - {file: images/photos/ladoga180-corner.webp, alt: "Стол Ладога 180"}
+        - {file: images/photos/ladoga180-back.webp, alt: "Стол Ладога 180"}
+      field_price: 64000
+      field_price_from: true
+      field_width: 180
+      field_depth: 90
+      field_height: 75
+      field_stock: to_order
+      field_lead: "4-6 недель"
+      field_note: "Сделаем другого размера и из другого дерева. Доставка по городу и сборка - 3 000 ₽."
+      field_code: "ЛД-180"
+      field_section: "Столы"
+      field_wood: "Дуб"
+      field_series: "Ладога"
+      field_coating: "Масло с воском"
+      field_weight: 48
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/ladoga180-front.webp, alt: ""}
+        - {file: images/drawings/ladoga180-side.webp, alt: ""}
+      field_finishes:
+        - {file: images/woods/oak.webp, alt: "Дуб, масло с воском"}
+        - {file: images/woods/ash.webp, alt: "Ясень, масло"}
+        - {file: images/woods/walnut.webp, alt: "Орех, масло"}
+        - {file: images/woods/white.webp, alt: "Белая эмаль"}
+      field_goes_with: [spindle, spindleW, hallbench, stool]
+      field_body: |
+        <p>Обеденный стол для большой семьи: за ним свободно сидят восемь человек. Столешница из цельных дубовых ламелей толщиной 40 мм, ножки на шипах, без металлических стяжек.</p>
+        <p>Покрываем маслом с воском: стол не боится горячей кружки, а царапину можно зашлифовать и снова промаслить.</p>
+  - key: ladoga140
+    type: item
+    title: "Стол Ладога 140"
+    ago: 9d
+    views: 288
+    fields:
+      field_photos: {file: images/photos/ladoga140.webp, alt: "Стол Ладога 140"}
+      field_price: 52000
+      field_width: 140
+      field_depth: 80
+      field_height: 75
+      field_stock: in_stock
+      field_code: "ЛД-140"
+      field_section: "Столы"
+      field_wood: "Ясень"
+      field_series: "Ладога"
+      field_coating: "Масло"
+      field_weight: 38
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/ladoga140-front.webp, alt: ""}
+        - {file: images/drawings/ladoga140-side.webp, alt: ""}
+      field_goes_with: [spindle, stool, hallbench]
+      field_body: |
+        <p>Тот же стол на шесть человек, из ясеня. Светлый и упругий, подойдёт и на кухню, и в столовую.</p>
+  - key: moon
+    type: item
+    title: "Журнальный стол Луна"
+    ago: 5d
+    promote: true
+    views: 190
+    fields:
+      field_photos: {file: images/photos/moon.webp, alt: "Журнальный стол Луна"}
+      field_price: 28000
+      field_width: 70
+      field_depth: 70
+      field_height: 45
+      field_stock: in_stock
+      field_code: "ЛН-70"
+      field_section: "Столы"
+      field_wood: "Орех"
+      field_coating: "Масло"
+      field_weight: 14
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/moon-front.webp, alt: ""}
+        - {file: images/drawings/moon-side.webp, alt: ""}
+      field_goes_with: [tv, library]
+      field_body: |
+        <p>Круглый журнальный стол с полкой внизу для журналов и настольной игры. Орех хорошо прячет мелкие следы.</p>
+  - key: notebook
+    type: item
+    title: "Письменный стол Тетрадь"
+    ago: 1d
+    views: 205
+    fields:
+      field_photos: {file: images/photos/notebook.webp, alt: "Письменный стол Тетрадь"}
+      field_price: 39000
+      field_price_from: true
+      field_width: 120
+      field_depth: 60
+      field_height: 75
+      field_stock: to_order
+      field_lead: "3-4 недели"
+      field_note: "Сделаем другого размера и из другого дерева. Доставка по городу и сборка - 3 000 ₽."
+      field_code: "ТТ-120"
+      field_section: "Столы"
+      field_wood: "Берёза"
+      field_coating: "Лак на водной основе"
+      field_weight: 26
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/notebook-front.webp, alt: ""}
+        - {file: images/drawings/notebook-side.webp, alt: ""}
+      field_finishes:
+        - {file: images/woods/birch.webp, alt: "Берёза, лак"}
+        - {file: images/woods/pine.webp, alt: "Сосна, масло с воском"}
+        - {file: images/woods/white.webp, alt: "Белая эмаль"}
+      field_goes_with: [spindle, cubes, library]
+      field_body: |
+        <p>Письменный стол с ящиком, фасад из того же дерева. Ножки отступают от края: колени о них не бьются.</p>
+  - key: spindle
+    type: item
+    title: "Стул Спица"
+    ago: 7d
+    promote: true
+    views: 530
+    fields:
+      field_photos: {file: images/photos/spindle.webp, alt: "Стул Спица"}
+      field_price: 14500
+      field_width: 44
+      field_depth: 42
+      field_height: 88
+      field_stock: in_stock
+      field_code: "СП-44Д"
+      field_section: "Стулья и табуреты"
+      field_wood: "Дуб"
+      field_series: "Спица"
+      field_coating: "Масло с воском"
+      field_weight: 6
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/spindle-front.webp, alt: ""}
+        - {file: images/drawings/spindle-side.webp, alt: ""}
+      field_body: |
+        <p>Стул со спинкой из пяти точёных спиц. Лёгкий, устойчивый и удобный для долгого ужина.</p>
+  - key: spindleW
+    type: item
+    title: "Стул Спица, орех"
+    ago: 2d
+    views: 240
+    fields:
+      field_photos: {file: images/photos/spindleW.webp, alt: "Стул Спица, орех"}
+      field_price: 17900
+      field_price_from: true
+      field_width: 44
+      field_depth: 42
+      field_height: 88
+      field_stock: to_order
+      field_lead: "3-4 недели"
+      field_note: "Сделаем другого размера и из другого дерева. Доставка по городу и сборка - 3 000 ₽."
+      field_code: "СП-44О"
+      field_section: "Стулья и табуреты"
+      field_wood: "Орех"
+      field_series: "Спица"
+      field_coating: "Масло"
+      field_weight: 6
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/spindleW-front.webp, alt: ""}
+        - {file: images/drawings/spindleW-side.webp, alt: ""}
+      field_finishes:
+        - {file: images/woods/walnut.webp, alt: "Орех, масло"}
+        - {file: images/woods/oak.webp, alt: "Дуб, масло с воском"}
+      field_body: |
+        <p>Тот же стул Спица в тёмном орехе: к столу Ладога из ореха или в тёмную комнату.</p>
+  - key: stool
+    type: item
+    title: "Табурет Опора"
+    ago: 12d
+    views: 310
+    fields:
+      field_photos: {file: images/photos/stool.webp, alt: "Табурет Опора"}
+      field_price: 6200
+      field_width: 34
+      field_depth: 34
+      field_height: 46
+      field_stock: in_stock
+      field_code: "ОП-46"
+      field_section: "Стулья и табуреты"
+      field_wood: "Сосна"
+      field_series: "Опора"
+      field_coating: "Масло с воском"
+      field_weight: 3
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/stool-front.webp, alt: ""}
+        - {file: images/drawings/stool-side.webp, alt: ""}
+      field_body: |
+        <p>Небольшой табурет с круглым сиденьем и царгами кольцом. Задвигается под стол, пригодится в прихожей.</p>
+  - key: barstool
+    type: item
+    title: "Барный табурет Опора"
+    ago: 10d
+    promote: true
+    views: 175
+    fields:
+      field_photos: {file: images/photos/barstool.webp, alt: "Барный табурет Опора"}
+      field_price: 8400
+      field_width: 34
+      field_depth: 34
+      field_height: 75
+      field_stock: in_stock
+      field_code: "ОП-75"
+      field_section: "Стулья и табуреты"
+      field_wood: "Ясень"
+      field_series: "Опора"
+      field_coating: "Масло"
+      field_weight: 4
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/barstool-front.webp, alt: ""}
+        - {file: images/drawings/barstool-side.webp, alt: ""}
+      field_body: |
+        <p>Высокий табурет Опора для стойки высотой 105 см, с кольцом для ног.</p>
+  - key: hallbench
+    type: item
+    title: "Скамья Порог"
+    ago: 14d
+    views: 140
+    fields:
+      field_photos: {file: images/photos/hallbench.webp, alt: "Скамья Порог"}
+      field_price: 18000
+      field_width: 100
+      field_depth: 35
+      field_height: 45
+      field_stock: in_stock
+      field_code: "ПР-100"
+      field_section: "Стулья и табуреты"
+      field_wood: "Дуб"
+      field_coating: "Масло с воском"
+      field_weight: 15
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/hallbench-front.webp, alt: ""}
+        - {file: images/drawings/hallbench-side.webp, alt: ""}
+      field_body: |
+        <p>Скамья в прихожую, чтобы вдвоём обуваться. Под ней помещается обувь.</p>
+  - key: library
+    type: item
+    title: "Стеллаж Библиотека"
+    ago: 8d
+    promote: true
+    views: 260
+    fields:
+      field_photos: {file: images/photos/library.webp, alt: "Стеллаж Библиотека"}
+      field_price: 34000
+      field_price_from: true
+      field_width: 90
+      field_depth: 32
+      field_height: 200
+      field_stock: to_order
+      field_lead: "3-4 недели"
+      field_note: "Сделаем другого размера и из другого дерева. Доставка по городу и сборка - 3 000 ₽."
+      field_code: "БИ-90"
+      field_section: "Хранение"
+      field_wood: "Сосна"
+      field_coating: "Масло с воском"
+      field_weight: 42
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/library-front.webp, alt: ""}
+        - {file: images/drawings/library-side.webp, alt: ""}
+      field_finishes:
+        - {file: images/woods/pine.webp, alt: "Сосна, масло с воском"}
+        - {file: images/woods/birch.webp, alt: "Берёза, лак"}
+        - {file: images/woods/white.webp, alt: "Белая эмаль"}
+      field_body: |
+        <p>Стеллаж из пяти полок примерно на 250 книг. Стоит сам по себе, можно закрепить к стене.</p>
+  - key: cubes
+    type: item
+    title: "Стеллаж Соты"
+    ago: 15d
+    views: 198
+    fields:
+      field_photos: {file: images/photos/cubes.webp, alt: "Стеллаж Соты"}
+      field_price: 26000
+      field_width: 120
+      field_depth: 35
+      field_height: 80
+      field_stock: in_stock
+      field_code: "СО-120"
+      field_section: "Хранение"
+      field_wood: "Берёза"
+      field_coating: "Лак на водной основе"
+      field_weight: 28
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/cubes-front.webp, alt: ""}
+        - {file: images/drawings/cubes-side.webp, alt: ""}
+      field_body: |
+        <p>Шесть ячеек 40 на 40 см: для книг, коробок и корзин. Ставится стоя или на бок.</p>
+  - key: chest4
+    type: item
+    title: "Комод Четыре"
+    ago: 6d
+    views: 320
+    fields:
+      field_photos: {file: images/photos/chest4.webp, alt: "Комод Четыре"}
+      field_price: 58000
+      field_price_from: true
+      field_width: 90
+      field_depth: 45
+      field_height: 85
+      field_stock: to_order
+      field_lead: "5-6 недель"
+      field_note: "Сделаем другого размера и из другого дерева. Доставка по городу и сборка - 3 000 ₽."
+      field_code: "ЧТ-90"
+      field_section: "Хранение"
+      field_wood: "Дуб"
+      field_coating: "Масло с воском"
+      field_weight: 52
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/chest4-front.webp, alt: ""}
+        - {file: images/drawings/chest4-side.webp, alt: ""}
+      field_finishes:
+        - {file: images/woods/oak.webp, alt: "Дуб, масло с воском"}
+        - {file: images/woods/ash.webp, alt: "Ясень, масло"}
+        - {file: images/woods/walnut.webp, alt: "Орех, масло"}
+        - {file: images/woods/white.webp, alt: "Белая эмаль"}
+      field_goes_with: [night, wardrobe]
+      field_body: |
+        <p>Четыре глубоких ящика на деревянных направляющих с латунными ручками. Крышка из массива дуба толщиной 30 мм.</p>
+  - key: chest3
+    type: item
+    title: "Комод Рябина"
+    ago: 60h
+    promote: true
+    views: 276
+    fields:
+      field_photos: {file: images/photos/chest3.webp, alt: "Комод Рябина"}
+      field_price: 46000
+      field_width: 80
+      field_depth: 45
+      field_height: 75
+      field_stock: in_stock
+      field_code: "РЯ-80"
+      field_section: "Хранение"
+      field_wood: "Ясень"
+      field_coating: "Красная эмаль, внутри масло"
+      field_weight: 40
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/chest3-front.webp, alt: ""}
+        - {file: images/drawings/chest3-side.webp, alt: ""}
+      field_body: |
+        <p>Комод на три ящика с фасадами в красной эмали и каркасом из натурального ясеня.</p>
+  - key: night
+    type: item
+    title: "Тумба Сумерки"
+    ago: 11d
+    promote: true
+    views: 150
+    fields:
+      field_photos: {file: images/photos/night.webp, alt: "Тумба Сумерки"}
+      field_price: 19500
+      field_width: 46
+      field_depth: 40
+      field_height: 56
+      field_stock: in_stock
+      field_code: "СУ-46"
+      field_section: "Хранение"
+      field_wood: "Орех"
+      field_coating: "Масло"
+      field_weight: 12
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/night-front.webp, alt: ""}
+        - {file: images/drawings/night-side.webp, alt: ""}
+      field_body: |
+        <p>Прикроватная тумба с ящиком и нишей для книги, которую вы сейчас читаете.</p>
+  - key: wardrobe
+    type: item
+    title: "Шкаф Светлица"
+    ago: 13d
+    promote: true
+    views: 230
+    fields:
+      field_photos: {file: images/photos/wardrobe.webp, alt: "Шкаф Светлица"}
+      field_price: 89000
+      field_price_from: true
+      field_width: 100
+      field_depth: 58
+      field_height: 200
+      field_stock: to_order
+      field_lead: "8-10 недель"
+      field_note: "Сделаем другого размера и из другого дерева. Доставка по городу и сборка - 3 000 ₽."
+      field_code: "СВ-100"
+      field_section: "Хранение"
+      field_wood: "Ясень"
+      field_coating: "Масло"
+      field_weight: 95
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/wardrobe-front.webp, alt: ""}
+        - {file: images/drawings/wardrobe-side.webp, alt: ""}
+      field_finishes:
+        - {file: images/woods/ash.webp, alt: "Ясень, масло"}
+        - {file: images/woods/oak.webp, alt: "Дуб, масло с воском"}
+        - {file: images/woods/walnut.webp, alt: "Орех, масло"}
+      field_body: |
+        <p>Две двери, штанга и полки. Разбирается на части, которые проходят в любую дверь.</p>
+  - key: tv
+    type: item
+    title: "Тумба Низина"
+    ago: 16d
+    views: 120
+    fields:
+      field_photos: {file: images/photos/tv.webp, alt: "Тумба Низина"}
+      field_price: 42000
+      field_price_from: true
+      field_width: 160
+      field_depth: 40
+      field_height: 50
+      field_stock: to_order
+      field_lead: "4-5 недель"
+      field_note: "Сделаем другого размера и из другого дерева. Доставка по городу и сборка - 3 000 ₽."
+      field_code: "НИ-160"
+      field_section: "Хранение"
+      field_wood: "Орех"
+      field_coating: "Масло"
+      field_weight: 34
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/tv-front.webp, alt: ""}
+        - {file: images/drawings/tv-side.webp, alt: ""}
+      field_finishes:
+        - {file: images/woods/walnut.webp, alt: "Орех, масло"}
+        - {file: images/woods/oak.webp, alt: "Дуб, масло с воском"}
+      field_body: |
+        <p>Низкая тумба под телевизор с двумя дверцами и отверстием для проводов сзади.</p>
+  - key: bed160
+    type: item
+    title: "Кровать Ладога 160"
+    ago: 3h
+    views: 350
+    fields:
+      field_photos: {file: images/photos/bed160.webp, alt: "Кровать Ладога 160"}
+      field_price: 72000
+      field_price_from: true
+      field_width: 166
+      field_depth: 206
+      field_height: 95
+      field_stock: to_order
+      field_lead: "5-6 недель"
+      field_note: "Сделаем другого размера и из другого дерева. Доставка по городу и сборка - 3 000 ₽."
+      field_code: "ЛД-К160"
+      field_section: "Кровати"
+      field_wood: "Дуб"
+      field_series: "Ладога"
+      field_coating: "Масло с воском"
+      field_weight: 70
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/bed160-front.webp, alt: ""}
+        - {file: images/drawings/bed160-side.webp, alt: ""}
+      field_finishes:
+        - {file: images/woods/oak.webp, alt: "Дуб, масло с воском"}
+        - {file: images/woods/ash.webp, alt: "Ясень, масло"}
+        - {file: images/woods/walnut.webp, alt: "Орех, масло"}
+        - {file: images/woods/white.webp, alt: "Белая эмаль"}
+      field_goes_with: [night, chest4, wardrobe]
+      field_body: |
+        <p>Кровать под матрас 160 на 200 см из серии Ладога: те же ножки и кромки, что у стола.</p>
+  - key: bed140
+    type: item
+    title: "Кровать Ладога 140"
+    ago: 17d
+    views: 210
+    fields:
+      field_photos: {file: images/photos/bed140.webp, alt: "Кровать Ладога 140"}
+      field_price: 54000
+      field_width: 146
+      field_depth: 206
+      field_height: 95
+      field_stock: in_stock
+      field_code: "ЛД-К140"
+      field_section: "Кровати"
+      field_wood: "Сосна"
+      field_series: "Ладога"
+      field_coating: "Масло с воском"
+      field_weight: 58
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/bed140-front.webp, alt: ""}
+        - {file: images/drawings/bed140-side.webp, alt: ""}
+      field_goes_with: [night, chest3]
+      field_body: |
+        <p>Кровать Ладога под матрас 140 на 200 см, из сосны.</p>
+  - key: kidsbed
+    type: item
+    title: "Кровать Сон"
+    ago: 18d
+    views: 180
+    fields:
+      field_photos: {file: images/photos/kidsbed.webp, alt: "Кровать Сон"}
+      field_price: 33000
+      field_width: 86
+      field_depth: 166
+      field_height: 95
+      field_stock: in_stock
+      field_code: "СН-80"
+      field_section: "Детская"
+      field_wood: "Берёза"
+      field_coating: "Лак на водной основе"
+      field_weight: 30
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/kidsbed-front.webp, alt: ""}
+        - {file: images/drawings/kidsbed-side.webp, alt: ""}
+      field_goes_with: [kidsset, cubes]
+      field_body: |
+        <p>Детская кровать с бортиком, под матрас 80 на 160 см.</p>
+  - key: kidsset
+    type: item
+    title: "Стол и стул Урок"
+    ago: 19d
+    views: 160
+    fields:
+      field_photos: {file: images/photos/kidsset.webp, alt: "Стол и стул Урок"}
+      field_price: 21000
+      field_width: 70
+      field_depth: 50
+      field_height: 52
+      field_stock: in_stock
+      field_code: "УР-70"
+      field_section: "Детская"
+      field_wood: "Берёза"
+      field_coating: "Лак на водной основе"
+      field_weight: 11
+      field_warranty: "5 лет"
+      field_drawing:
+        - {file: images/drawings/kidsset-front.webp, alt: ""}
+        - {file: images/drawings/kidsset-side.webp, alt: ""}
+      field_goes_with: [kidsbed, cubes]
+      field_body: |
+        <p>Стол и стул для ребёнка от трёх до семи лет: рисовать, лепить и готовиться к школе.</p>
+  - key: workshop
+    type: page
+    title: "Мастерская"
+    ago: 30d
+    path: masterskaya
+    fields:
+      field_body: |
+        <p>Мы - мастерская из пяти столяров. Делаем мебель из массива дуба, ясеня, ореха, сосны и берёзы: без ДСП и шпона, соединения на шипах и шкантах.</p>
+        <h2>Как к нам проехать</h2>
+        <p>Столярная улица, 7, ворота с вывеской, второе здание во дворе. Приезжайте в будни с 9 до 19 или в субботу с 10 до 16: посмотреть породы и отделки и посидеть за столами.</p>
+  - key: delivery
+    type: page
+    title: "Доставка и оплата"
+    ago: 30d
+    path: dostavka
+    fields:
+      field_body: |
+        <p>Начинаем работу после предоплаты 30%, остаток - когда изделие доставлено и собрано.</p>
+        <h2>Доставка</h2>
+        <p>По городу привозим и собираем сами за 3 000 ₽. В другие города - транспортной компанией, в деревянной обрешётке.</p>
+        <h2>Гарантия</h2>
+        <p>На всё, что сделали, гарантия пять лет. Царапину на промасленной поверхности в первый год зашлифуем и промаслим бесплатно.</p>
+
+views:
+  # ---- The front page ----
+  # The line-up: the promoted pieces at true scale (views/lineup.html).
+  - name: lineup
+    label: "Линейка (главная)"
+    display_type: block
+    theme_template: lineup
+    page_size: 8
+    fields: &item_fields
+      - {builtin: title, link_to: content}
+      - {storage: field_photos, label: "Фото", image_style: workbench_card}
+      - {storage: field_price, label: "Цена"}
+      - {storage: field_width, label: "Ширина, см"}
+      - {storage: field_depth, label: "Глубина, см"}
+      - {storage: field_height, label: "Высота, см"}
+      - {storage: field_wood, label: "Дерево"}
+      - {storage: field_stock, label: "Наличие"}
+      - {storage: field_lead, label: "Срок изготовления"}
+      - {storage: field_drawing, label: "Чертежи"}
+    filters:
+      - {builtin: content_type, operator: eq, value: item}
+      - {builtin: status, operator: eq, value: "1"}
+      - {builtin: promote, operator: eq, value: "1"}
+      - {storage: field_drawing, operator: not_empty}
+    sorts:
+      - {storage: field_height, direction: desc}
+  # The front page's list (and its RSS feed): the newest pieces.
+  - name: new
+    label: "Новое в мастерской"
+    display_type: block
+    theme_template: cards
+    header: |
+      <h2>Новое в мастерской</h2>
+      <p><a href="/catalogue">Весь каталог</a></p>
+    page_size: 4
+    fields: *item_fields
+    filters:
+      - {builtin: content_type, operator: eq, value: item}
+      - {builtin: status, operator: eq, value: "1"}
+    sorts:
+      - {builtin: created_at, direction: desc}
+  # The sections as tiles (views/tiles.html), each leading to the
+  # catalogue filtered by it.
+  - name: sections
+    label: "Разделы"
+    base: term
+    display_type: block
+    theme_template: tiles
+    page_size: 10
+    count_types: [item]
+    link_view: catalogue
+    fields:
+      - {builtin: term_name, link_to: content}
+      - {storage: field_picture, label: "Картинка"}
+      - {builtin: term_count}
+    filters:
+      - {builtin: term_vocabulary, operator: in, value: sections}
+  # The woods as swatches with their descriptions (views/swatches.html).
+  - name: woods
+    label: "Из чего делаем"
+    base: term
+    display_type: block
+    theme_template: swatches
+    page_size: 10
+    count_types: [item]
+    link_view: catalogue
+    fields:
+      - {builtin: term_name, link_to: content}
+      - {storage: field_picture, label: "Картинка"}
+      - {builtin: term_description}
+    filters:
+      - {builtin: term_vocabulary, operator: in, value: woods}
+
+  # ---- The catalogue: the filters beside the cards ----
+  - name: catalogue
+    label: "Каталог"
+    display_type: page
+    path: catalogue
+    theme_template: cards
+    pager: true
+    page_size: 12
+    total: true
+    header: "<p>Мебель из массива нашей мастерской</p>"
+    fields: *item_fields
+    filters:
+      - {builtin: content_type, operator: eq, value: item}
+      - {builtin: status, operator: eq, value: "1"}
+      - {storage: field_section, operator: in, exposed: section, exposed_label: "Раздел", option_counts: true}
+      - {storage: field_wood, operator: in, exposed: wood, exposed_label: "Дерево", option_counts: true, option_image: field_picture}
+      - {storage: field_width, operator: gte, exposed: wmin, exposed_label: "Ширина, см: от", show_range: true}
+      - {storage: field_width, operator: lte, exposed: wmax, exposed_label: "Ширина, см: до", show_range: true}
+      - {storage: field_height, operator: lte, exposed: hmax, exposed_label: "Высота, см: не выше", show_range: true}
+      - {storage: field_price, operator: lte, exposed: pmax, exposed_label: "Цена, ₽: до", show_range: true}
+      - {storage: field_stock, operator: in, exposed: stock, exposed_label: "Наличие", option_counts: true}
+    sorts:
+      - {builtin: created_at, direction: desc, exposed: new, exposed_label: "Сначала новые"}
+      - {storage: field_price, direction: asc, exposed: cheap, exposed_label: "Сначала дешёвые"}
+      - {storage: field_price, direction: desc, exposed: dear, exposed_label: "Сначала дорогие"}
+      - {builtin: views, direction: desc, exposed: popular, exposed_label: "Сначала популярные"}
+
+  # ---- A piece's page ----
+  # The other sizes of its series in its section: buttons beside its
+  # price (views/sizes.html; the theme's sizes_view setting).
+  - name: sizes
+    label: "Размеры серии"
+    display_type: attachment
+    attach_types: [item]
+    attach_title: "Размеры серии"
+    theme_template: sizes
+    page_size: 10
+    fields: *item_fields
+    filters:
+      - {builtin: content_type, operator: eq, value: item}
+      - {builtin: status, operator: eq, value: "1"}
+      - {storage: field_series, operator: same_as_current, contextual: true}
+      - {storage: field_section, operator: same_as_current, contextual: true}
+    sorts:
+      - {storage: field_width, direction: asc}
+  - name: series
+    label: "Ещё из серии"
+    display_type: attachment
+    attach_types: [item]
+    attach_title: "Ещё из серии"
+    theme_template: cards
+    page_size: 4
+    fields: *item_fields
+    filters:
+      - {builtin: content_type, operator: eq, value: item}
+      - {builtin: status, operator: eq, value: "1"}
+      - {storage: field_series, operator: same_as_current, contextual: true}
+    sorts:
+      - {storage: field_width, direction: asc}
+  - name: goes_with
+    label: "С этим берут"
+    display_type: attachment
+    attach_types: [item]
+    attach_title: "С этим берут"
+    theme_template: cards
+    page_size: 4
+    fields: *item_fields
+    filters:
+      - {builtin: content_type, operator: eq, value: item}
+      - {builtin: status, operator: eq, value: "1"}
+      - {storage: field_goes_with, operator: referenced_by_current, contextual: true}
+    sorts:
+      - {builtin: created_at, direction: desc}
+
+# A block's weight orders it in its region (0 - its place in this list,
+# times ten); visibility, pages - where it shows (none - everywhere).
+blocks:
+  - region: header_actions
+    weight: 10
+    title: "Телефон"
+    body: "<p><a href=\"tel:+70000000000\">+7 000 000-00-00</a></p>"
+  # The front page: beside its title, the line-up under it, the sections,
+  # how the workshop works, the woods.
+  - region: intro
+    visibility: homepage
+    title: "По вашим размерам"
+    body: |
+      <p>Двадцать моделей в каталоге: любую сделаем шире, ниже или из другого дерева. Мастер перезвонит, уточнит размер и отделку и назовёт точную цену.</p>
+      <p><a class="w-button" href="/catalogue">Смотреть каталог</a> <a class="w-button-line" href="/#w-cta">Заказать по размерам</a></p>
+  - {region: hero, visibility: homepage, weight: 1, view: lineup, title: "Линейка"}
+  - {region: content_top, visibility: homepage, weight: 1, view: sections, title: "Разделы", show_title: true}
+  - region: bands
+    visibility: homepage
+    weight: 1
+    title: "Как мы работаем"
+    show_title: true
+    body: |
+      <ol class="w-steps">
+      <li><h3>Заявка</h3><p>Выберите модель в каталоге или опишите свою. Перезвоним в течение рабочего дня.</p></li>
+      <li><h3>Размер и отделка</h3><p>Уточним размеры, дерево и покрытие, пришлём чертёж и точную цену.</p></li>
+      <li><h3>Изготовление</h3><p>От трёх до десяти недель. Пока делаем, присылаем снимки из мастерской.</p></li>
+      <li><h3>Доставка и сборка</h3><p>Привозим и собираем сами. На всё, что сделали, гарантия пять лет.</p></li>
+      </ol>
+  - {region: bands, visibility: homepage, weight: 10, view: woods, title: "Из чего делаем", show_title: true}
+  # The order: on the front page a text beside the form (modules.forms.block),
+  # on a piece's page the order box's text.
+  - region: cta
+    visibility: homepage
+    weight: 1
+    title: "Нет нужного размера? Сделаем по вашим"
+    show_title: true
+    body: "<p>Опишите, что нужно, и оставьте телефон. Мастер перезвонит, задаст вопросы и пришлёт чертёж с ценой. Эскиз или фото с размерами можно прислать после звонка.</p>"
+  - region: cta
+    types: [item]
+    weight: 1
+    title: "Как проходит заказ"
+    body: |
+      <p>Мастер перезвонит в течение рабочего дня, уточнит размер и отделку и назовёт точную цену. Заявка придёт ему со ссылкой на это изделие, а выбранная отделка уже в комментарии.</p>
+      <ol class="w-steps-small">
+      <li>Звонок мастера и чертёж</li>
+      <li>Предоплата 30%</li>
+      <li>Изготовление, от 3 до 10 недель</li>
+      <li>Доставка, сборка и оплата остатка</li>
+      </ol>
+  # The footer: a line under the logo, the columns.
+  - region: footer_about
+    title: "О мастерской"
+    body: "<p>Мебельная мастерская. Делаем из массива дуба, ясеня, ореха, сосны и берёзы.</p>"
+  - region: footer
+    weight: 10
+    title: "Мастерская"
+    show_title: true
+    body: |
+      <p>Столярная улица, 7<br>Пн-Пт с 9 до 19, Сб с 10 до 16</p>
+      <p><a href="/masterskaya">Как к нам проехать</a></p>
+  - region: footer
+    weight: 20
+    title: "Связаться"
+    show_title: true
+    body: |
+      <p><a href="tel:+70000000000">+7 000 000-00-00</a><br><a href="mailto:zakaz@example.com">zakaz@example.com</a><br><a href="/#w-cta">Заказать по своим размерам</a></p>
+  - region: footer_bottom
+    weight: 5
+    title: "Цены"
+    body: "<p>Цены на сайте не являются офертой: точную цену мастер назовёт после звонка.</p>"
+
+menus:
+  - name: main
+    links:
+      - {title: "Каталог", view: "catalogue"}
+      - {title: "На заказ", url: "/#w-cta"}
+      - {title: "Мастерская", node: "workshop"}
+      - {title: "Доставка и оплата", node: "delivery"}
+  - name: footer
+    label: "Каталог"
+    region: footer
+    show_title: true
+    links:
+      - {title: "Столы", term: "sections/Столы"}
+      - {title: "Стулья и табуреты", term: "sections/Стулья и табуреты"}
+      - {title: "Хранение", term: "sections/Хранение"}
+      - {title: "Кровати", term: "sections/Кровати"}
+      - {title: "Детская", term: "sections/Детская"}
+
+# A piece's page has the catalogue in its trail: Home > Catalogue > the
+# piece.
+breadcrumbs:
+  - {type: item, menu: main, link: "Каталог"}
+
+modules:
+  forms:
+    title: "Заказ"
+    confirmation: "Спасибо! Мастер перезвонит в течение рабочего дня."
+    submit: "Отправить заявку"
+    elements:
+      - {name: name, type: text, label: "Имя", required: true}
+      - {name: phone, type: tel, label: "Телефон", required: true}
+      - {name: comment, type: textarea, label: "Что сделать"}
+    submissions:
+      - {author: pokupatel_anna, values: {name: "Анна", phone: "+7 000 000-00-01", comment: "Отделка: Дуб, масло с воском\nСтол Ладога, но длиной 200 см"}}
+      - {author: pokupatel_ilya, values: {name: "Илья", phone: "+7 000 000-00-02", comment: "Кровать под матрас 180 на 200 из дуба"}}
+    block: {region: cta, weight: 10, pages: ["<front>", "/catalogue/*"]}

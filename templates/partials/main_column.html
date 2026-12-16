@@ -1,0 +1,23 @@
+{{/* main_column - the content row, under the head of the page
+     (w_page_head): the content (the content_top region, content, the
+     content_bottom region) and the sidebar beside it on a wide screen,
+     under it on a narrow one, when its region has blocks for this page
+     and it isn't a service page. A piece's page takes the whole window:
+     its sections keep to the page's column themselves. No row when the
+     front page has nothing to show there. */}}
+{{define "main_column"}}
+{{$side := and (not .servicePage) (regionHasBlocks "sidebar" .)}}
+{{$empty := and .isHomepage (not .feedHTML) (not $side) (not (regionHasBlocks "content_top" .)) (not (regionHasBlocks "content_bottom" .))}}
+{{if not $empty}}
+<div class="w-page{{if $side}} w-wrap w-page-side{{else if renderBlock "w_is_piece" .}} w-page-full{{else}} w-wrap{{end}}">
+    <div class="content w-content">
+        {{template "region_blocks" (dict "Region" (region "content_top") "Ctx" .)}}
+
+        {{template "content" .}}
+
+        {{template "region_blocks" (dict "Region" (region "content_bottom") "Ctx" .)}}
+    </div>
+    {{if $side}}<aside class="w-side" aria-label="{{t "Sidebar"}}">{{template "sidebar.html" .}}</aside>{{end}}
+</div>
+{{end}}
+{{end}}

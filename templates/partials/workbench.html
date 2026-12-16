@@ -1,0 +1,86 @@
+{{/* The workbench theme's shared parts: the mark, a piece's card and the
+     bits of it the pages share (the price, the sizes, the badge, the
+     wood). The fields are named by the theme's settings (theme.yaml). */}}
+
+{{/* w_mark - the wood shaving, the site's mark beside its name; the
+     argument is its class. Its colour is the text's (currentColor). */}}
+{{define "w_mark"}}<svg class="{{.}}" aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><path d="M3 27C5 12 18 3 27 9C34 14 30 26 21 25C14 24.3 14 15 20 15.5C24 16 24.5 21 20.5 21.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>{{end}}
+
+{{/* w_is_piece - "1" on the page of a piece (a content item of the type
+     the item_type setting names), else nothing. */}}
+{{define "w_is_piece"}}{{if and .item .displaySections (eq (print .item.Node.Type) (themeSetting "item_type"))}}1{{end}}{{end}}
+
+{{/* w_money - a price (dict "Value" "Def" - the number field's settings,
+     for its prefix and suffix, "From" - the lowest one): "from 64,000 ₽".
+     Nothing for no price. */}}
+{{define "w_money"}}{{if .Value}}{{$v := ""}}{{if .Def}}{{$v = (fieldNumber .Def .Value).Formatted}}{{else}}{{$v = formatNumber .Value 0}}{{end}}{{if .From}}{{t "from @price" "@price" $v}}{{else}}{{$v}}{{end}}{{end}}{{end}}
+
+{{/* w_dims - the sizes (dict "W" "D" "H", centimetres): "180 × 90 ×
+     75 cm"; the ones it has, nothing for none. */}}
+{{define "w_dims"}}{{$n := 0}}{{range $v := (dict "1" .W "2" .D "3" .H)}}{{if $v}}{{if $n}}&nbsp;×&nbsp;{{end}}{{formatNumber $v -1}}{{$n = add $n 1}}{{end}}{{end}}{{if $n}}&nbsp;{{t "cm"}}{{end}}{{end}}
+
+{{/* w_badge - in stock or made to order (dict "In" - in stock, "Label" -
+     the stock list's option, "Lead" - how long it takes): "In stock" ink
+     on paper, "4-6 weeks" framed. Nothing when neither is known. */}}
+{{define "w_badge"}}{{if .In}}<span class="w-badge w-badge-in">{{.Label}}</span>{{else if or .Lead .Label}}<span class="w-badge w-badge-order">{{if .Lead}}{{.Lead}}{{else}}{{.Label}}{{end}}</span>{{end}}{{end}}
+
+{{/* w_swatch - a wood's picture, small, beside its name (the term; its
+     picture field the picture_field setting names). */}}
+{{define "w_swatch"}}{{with .Image (themeSetting "picture_field")}}{{if .URI}}{{img (styledPicture . "") "" "class" "w-swatch"}}{{end}}{{end}}{{end}}
+
+{{/* w_card - a piece's card (a teaser item: a View's row, a term page's
+     item): its photo (the type's first picture; without one - its front
+     drawing on the paper) with the badge on it, its name, its sizes, its
+     wood with the swatch and its price. Any other content item - its
+     picture, title and text, as a card too. */}}
+{{define "w_card"}}
+{{$it := .}}
+{{$pf := themeSetting "price_field"}}{{$pdef := false}}
+{{with index $it.Defs $pf}}{{if .ID}}{{$pdef = .}}{{end}}{{end}}
+{{$stock := false}}{{range index $it.Lists (themeSetting "stock_field")}}{{if not $stock}}{{$stock = .}}{{end}}{{end}}
+{{$in := and $stock (eq $stock.Value (themeSetting "in_stock_value"))}}
+{{$wood := false}}{{range index $it.Terms (themeSetting "wood_field")}}{{if not $wood}}{{$wood = .}}{{end}}{{end}}
+{{$dims := renderBlock "w_dims" (dict "W" (index $it.Fields (themeSetting "width_field")) "D" (index $it.Fields (themeSetting "depth_field")) "H" (index $it.Fields (themeSetting "height_field")))}}
+{{$pic := $it.MainImage}}{{$style := $it.ImageStyle}}{{$drawn := false}}
+{{if not $pic.URI}}{{$df := themeSetting "drawing_field"}}{{with $it.Image $df}}{{if .URI}}{{$pic = .}}{{$style = (index $it.Defs $df).ListImageStyle}}{{$drawn = true}}{{end}}{{end}}{{end}}
+<article class="w-card">
+    <div class="w-card-media">
+        <a class="w-card-photo{{if $drawn}} w-card-drawing{{end}}" href="{{$it.Node.URL}}" tabindex="-1" aria-hidden="true">{{if $pic.URI}}{{img (styledPicture $pic $style) ""}}{{end}}</a>
+        {{template "w_badge" (dict "In" $in "Label" (and $stock $stock.Label) "Lead" (index $it.Fields (themeSetting "lead_field")))}}
+    </div>
+    <h3 class="w-card-title"><a href="{{$it.Node.URL}}">{{$it.Node.Title}}</a></h3>
+    {{with $dims}}<p class="w-dims">{{.}}</p>{{else}}{{with plainPreview $it.Body 160}}<p class="w-card-text">{{.}}</p>{{end}}{{end}}
+    {{$price := index $it.Fields $pf}}
+    {{if or $wood $price}}
+    <p class="w-card-foot">
+        {{if $wood}}<span class="w-wood">{{template "w_swatch" $wood}}{{termName $wood}}</span>{{end}}
+        {{if $price}}<b class="w-price">{{template "w_money" (dict "Value" $price "Def" $pdef "From" (index $it.Fields (themeSetting "price_from_field")))}}</b>{{end}}
+    </p>
+    {{end}}
+</article>
+{{end}}
+
+{{/* w_cards - teaser items as a grid of cards (the cards View template,
+     a term's page). */}}
+{{define "w_cards"}}<div class="w-cards">{{range .}}{{template "w_card" .}}{{end}}</div>{{end}}
+
+{{/* w_tiles - the tiles of a View of terms (dict "Ctx" - the View's
+     data, "Shape" - photo: a 4:3 photo, swatch: a square). */}}
+{{define "w_tiles"}}
+{{$ctx := .Ctx}}{{$shape := .Shape}}{{$pf := themeSetting "picture_field"}}
+{{$count := false}}{{range $ctx.fields}}{{if eq .MachineName "term_count"}}{{$count = .}}{{end}}{{end}}
+{{if $ctx.items}}
+<div class="w-tiles w-tiles-{{$shape}}">
+    {{range $i, $it := $ctx.items}}{{$term := index $ctx.terms $i}}
+    <div class="w-tile">
+        {{$pic := $term.Image $pf}}
+        {{if .URL}}<a class="w-tile-photo" href="{{.URL}}" tabindex="-1" aria-hidden="true">{{if $pic.URI}}{{img (styledPicture $pic "") ""}}{{end}}</a>{{else}}<span class="w-tile-photo">{{if $pic.URI}}{{img (styledPicture $pic "") ""}}{{end}}</span>{{end}}
+        <h3 class="w-tile-title">{{if .URL}}<a href="{{.URL}}">{{termName $term}}</a>{{else}}{{termName $term}}{{end}}</h3>
+        {{if $count}}{{with index $it.Values $count.ID}}<p class="w-dims">{{plural . "@count item" "@count items"}}</p>{{end}}
+        {{else}}{{with plainExcerpt (print $term.Desc) 160}}<p class="w-tile-text">{{.}}</p>{{end}}{{end}}
+    </div>
+    {{end}}
+</div>
+{{if $ctx.showPagination}}{{template "pagination.html" $ctx}}{{end}}
+{{end}}
+{{end}}
