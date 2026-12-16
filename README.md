@@ -40,8 +40,6 @@ The [demo site](#a-demo-site); a picture opens the whole page.
 
 ## Install
 
-Kosatka 0.2.6 or newer:
-
 ```bash
 app theme add https://github.com/kosatka-cms/kosatka-theme-workbench
 ```
